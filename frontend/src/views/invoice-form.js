@@ -10,6 +10,9 @@ const NAME_MAX = 200;
 const DESCRIPTION_MAX = 500;
 const QUANTITY_MAX = 1_000_000;
 const ITEMS_MAX = 100;
+const EMAIL_MAX = 254;
+// Same rule as backend/invoices/validation.js.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
 const INPUT_CLASS =
   'mt-1 block w-full rounded-md border border-stone-300 bg-white px-3 py-2 ' +
@@ -78,6 +81,10 @@ export function renderInvoiceForm(container, { onCreated }) {
   });
 
   const customerName = el('input', { type: 'text', class: INPUT_CLASS, maxlength: NAME_MAX, required: true, autocomplete: 'organization' });
+  const customerEmail = el('input', {
+    type: 'email', class: INPUT_CLASS, maxlength: EMAIL_MAX, required: true, autocomplete: 'email',
+    placeholder: 'billing@client.com'
+  });
   const taxRate = el('select', { class: INPUT_CLASS }, [
     el('option', { value: '500', text: '5% GST' }),
     el('option', { value: '0', text: '0% (zero-rated, e.g. client outside Canada)' })
@@ -104,8 +111,9 @@ export function renderInvoiceForm(container, { onCreated }) {
     formError,
     el('div', { class: 'grid gap-4 sm:grid-cols-2' }, [
       field({ label: 'Client', name: 'customerName', input: customerName }),
-      field({ label: 'Tax', name: 'taxRateBps', input: taxRate })
+      field({ label: 'Client email', name: 'customerEmail', input: customerEmail })
     ]),
+    el('div', { class: 'sm:w-1/2 sm:pr-2' }, [field({ label: 'Tax', name: 'taxRateBps', input: taxRate })]),
     el('section', { class: 'space-y-3', 'aria-label': 'Line items' }, [
       el('h2', { class: 'text-lg font-medium', text: 'Work completed' }),
       items,
@@ -182,9 +190,16 @@ export function renderInvoiceForm(container, { onCreated }) {
       else if (value.length > max) errors.push([name, `Use at most ${max} characters.`]);
       return value;
     };
+    const email = (input, name) => {
+      const value = input.value.trim();
+      if (!value) errors.push([name, 'Required.']);
+      else if (value.length > EMAIL_MAX || !EMAIL_PATTERN.test(value)) errors.push([name, 'Enter a valid email address.']);
+      return value;
+    };
 
     const invoice = {
       customerName: text(customerName, 'customerName', NAME_MAX),
+      customerEmail: email(customerEmail, 'customerEmail'),
       taxRateBps: Number(taxRate.value),
       items: []
     };

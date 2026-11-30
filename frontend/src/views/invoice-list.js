@@ -28,7 +28,7 @@ export function renderInvoiceList(container, { query = '', signal } = {}) {
     type: 'search',
     name: 'q',
     value: query,
-    placeholder: 'Invoice number or client',
+    placeholder: 'Invoice number, client or email',
     class: 'block w-full rounded-md border border-stone-300 bg-white px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500'
   });
   const searchForm = el('form', { role: 'search', class: 'search-form flex items-end gap-2' }, [

@@ -6,22 +6,41 @@ import { createUsdRateProvider } from './exchange-rates/usd.js';
 import { paymentRoutes, stripeWebhookRoutes } from './payments/routes.js';
 import { createStripeGateway } from './payments/stripe-gateway.js';
 import { frontendRoutes } from './frontend-static.js';
+import authRoutes from './auth/routes.js';
+import { createLoginLimiter } from './auth/login-limiter.js';
+import { loadUser } from './auth/middleware.js';
+import { createMailer } from './email/mailer.js';
+import { appBaseUrlFromEnv } from './email/payment-link.js';
 
 const app = express();
 app.locals.latestUsdRate = createUsdRateProvider();
 app.locals.payments = createStripeGateway();
 app.locals.sellerName = sellerNameFromEnv();
+app.locals.loginLimiter = createLoginLimiter();
+app.locals.mailer = createMailer();
+app.locals.appBaseUrl = appBaseUrlFromEnv();
 app.disable('x-powered-by');
+
+// Behind a hosting proxy (Render), TRUST_PROXY=1 makes req.ip the visitor's
+// address, which the login limiter counts. X-Forwarded-For is never trusted by
+// default: a visitor could fake it to dodge the limiter.
+const trustedProxyHops = process.env.TRUST_PROXY?.trim();
+if (trustedProxyHops) {
+  if (!/^\d+$/.test(trustedProxyHops)) throw new Error('TRUST_PROXY must be a whole number of proxy hops.');
+  app.set('trust proxy', Number(trustedProxyHops));
+}
 
 // The Stripe webhook parses its own raw body and must stay BEFORE express.json().
 // Signature verification requires the original request bytes.
 app.use('/api/webhooks/stripe', stripeWebhookRoutes);
 app.use(express.json({ limit: '100kb' }));
+app.use(loadUser);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'invoice-receipt-backend' });
 });
 
+app.use('/api/auth', authRoutes);
 app.use('/api/invoices', paymentRoutes);
 app.use('/api/invoices', invoiceRoutes);
 

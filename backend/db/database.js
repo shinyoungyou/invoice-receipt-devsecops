@@ -4,18 +4,26 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const backendRoot = fileURLToPath(new URL('../', import.meta.url));
-const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
+const sql = file => readFileSync(new URL(file, import.meta.url), 'utf8');
+
+// Each entry upgrades the database from the previous version to `version`.
+const migrations = [
+  { version: 1, sql: sql('./schema.sql') },
+  { version: 2, sql: sql('./migrations/002-staff-and-client-email.sql') }
+];
+export const SCHEMA_VERSION = migrations.at(-1).version;
 
 export function initializeDatabase(db) {
-  // Apply the initial schema atomically and preserve existing records.
+  // Apply pending migrations atomically and preserve existing records.
   db.exec('BEGIN IMMEDIATE');
   try {
     const version = db.prepare('PRAGMA user_version').get().user_version;
-    if (version === 0) {
-      db.exec(schema);
-      db.exec('PRAGMA user_version = 1');
-    } else if (version !== 1) {
+    if (!Number.isInteger(version) || version < 0 || version > SCHEMA_VERSION) {
       throw new Error(`Unsupported database schema version: ${version}`);
+    }
+    for (const migration of migrations.filter(m => m.version > version)) {
+      db.exec(migration.sql);
+      db.exec(`PRAGMA user_version = ${migration.version}`);
     }
     db.exec('COMMIT');
   } catch (error) {

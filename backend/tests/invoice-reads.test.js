@@ -19,8 +19,8 @@ test('detail preserves item order and reflects the payment state in shared SQLit
 });
 
 test('search matches literal text in names and invoice number and returns ordered pages', async t => {
-  const { create, db, url } = await startInvoiceApi(t);
-  const list = (query = '') => fetch(url + query).then(response => response.json());
+  const { create, db, url, headers } = await startInvoiceApi(t);
+  const list = (query = '') => fetch(url + query, { headers }).then(response => response.json());
   assert.deepEqual(await list(), []);
   const first = await (await create({ ...input, customerName: 'Sam_100%' })).json();
   const second = await (await create({ ...input, customerName: 'Cafe' })).json();
@@ -41,10 +41,10 @@ test('search matches literal text in names and invoice number and returns ordere
 });
 
 test('list rejects unsupported, repeated and out-of-range query parameters', async t => {
-  const { url } = await startInvoiceApi(t);
+  const { url, headers } = await startInvoiceApi(t);
   for (const query of ['limit=0', 'limit=101', 'limit=2.1', 'offset=-1', 'offset=1e3',
     'offset=9007199254740992', 'q=a&q=b', 'limit=1&limit=2', 'sort=unknown']) {
-    const response = await fetch(`${url}?${query}`);
+    const response = await fetch(`${url}?${query}`, { headers });
     assert.equal(response.status, 400, query);
     assert.equal((await response.json()).error.code, 'INVALID_QUERY');
   }

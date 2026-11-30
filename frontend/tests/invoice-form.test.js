@@ -27,6 +27,7 @@ function type(name, value) {
 
 function fillValidInvoice() {
   type('customerName', 'Demo Customer');
+  type('customerEmail', ' billing@customer.test ');
   type('items[0].description', ' Website design ');
   type('items[0].quantity', '2');
   type('items[0].unitPriceCents', '12.99');
@@ -114,6 +115,7 @@ describe('valid submission', () => {
     expect(url).toBe('/api/invoices');
     expect(JSON.parse(init.body)).toEqual({
       customerName: 'Demo Customer',
+      customerEmail: 'billing@customer.test',
       taxRateBps: 500,
       items: [{ description: 'Website design', quantity: 2, unitPriceCents: 1299 }]
     });
@@ -141,7 +143,7 @@ describe('valid submission', () => {
 
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(Object.keys(body).sort()).toEqual(['customerName', 'items', 'taxRateBps']);
+    expect(Object.keys(body).sort()).toEqual(['customerEmail', 'customerName', 'items', 'taxRateBps']);
   });
 
   test('disables the button while the request is in flight', async () => {
@@ -165,7 +167,7 @@ describe('client validation', () => {
     submit();
 
     expect(fetchMock).not.toHaveBeenCalled();
-    for (const name of ['customerName', 'items[0].description', 'items[0].unitPriceCents']) {
+    for (const name of ['customerName', 'customerEmail', 'items[0].description', 'items[0].unitPriceCents']) {
       expect(input(name).getAttribute('aria-invalid')).toBe('true');
       expect(errorFor(name).hidden).toBe(false);
     }
@@ -191,6 +193,16 @@ describe('client validation', () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(errorFor('items[0].unitPriceCents').textContent).toBe('Enter a price like 12.99.');
+  });
+
+  test.each(['not-an-email', 'a@b', 'a b@client.test', 'a@@client.test', `${'a'.repeat(250)}@b.co`])('rejects client email %j', value => {
+    fillValidInvoice();
+    type('customerEmail', value);
+
+    submit();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(errorFor('customerEmail').textContent).toBe('Enter a valid email address.');
   });
 
   test('rejects names longer than 200 characters even if maxlength is bypassed', () => {

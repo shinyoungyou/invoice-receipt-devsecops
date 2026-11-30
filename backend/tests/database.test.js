@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openDatabase, initializeDatabase } from '../db/database.js';
+import { openDatabase, initializeDatabase, SCHEMA_VERSION } from '../db/database.js';
 
 function insertInvoice(db) {
   db.prepare(`INSERT INTO invoices
@@ -19,7 +19,7 @@ test('bootstrap creates schema and repeated initialization preserves records', (
   t.after(() => db.close());
   insertInvoice(db);
   initializeDatabase(db);
-  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 1);
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version, SCHEMA_VERSION);
   assert.equal(db.prepare('SELECT total_cents FROM invoices').get().total_cents, 1050);
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM invoice_items').get().count, 0);
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM processed_webhook_events').get().count, 0);
