@@ -42,10 +42,14 @@ Blueprint. Render deploys every commit on main as soon as it lands; pull request
    `CHECKOUT_SUCCESS_URL=https://<service>.onrender.com/invoices/{INVOICE_ID}?checkout=success`
    and `CHECKOUT_CANCEL_URL=https://<service>.onrender.com/invoices/{INVOICE_ID}?checkout=cancelled`.
 4. For staff sign-in and payment link emails, set `DEMO_USER_PASSWORD` (12+
-   characters, not the example value), `APP_BASE_URL=https://<service>.onrender.com`,
-   and leave `SMTP_HOST` empty so emails go to an Ethereal test mailbox. If an existing
-   service was created before these keys existed, add them under
-   **Environment** in the Render dashboard.
+   characters, not the example value) and `APP_BASE_URL=https://<service>.onrender.com`.
+   Render's free plan blocks outbound email on ports 25, 465 and 587, so
+   Ethereal test emails fail there. Use a free [Mailtrap](https://mailtrap.io/)
+   **Sandbox** (not Live Sending) on port 2525 instead:
+   `SMTP_HOST=sandbox.smtp.mailtrap.io`, `SMTP_PORT=2525`, and the sandbox's
+   username and password in `SMTP_USER` and `SMTP_PASS`. Emails then appear in
+   that Mailtrap sandbox. If an existing service was created before these keys
+   existed, add them under **Environment** in the Render dashboard.
 
 Free-plan limits: the service sleeps after 15 minutes without traffic and takes
 about a minute to wake, and its SQLite file is lost on every restart, redeploy
@@ -94,9 +98,9 @@ Members 2 and 3 share one Express server, one package.json and one SQLite schema
 - Only asterisk\* employees sign in. They create invoices with the client's
   email and send a payment link; the client opens it and pays without an
   account. Demo staff accounts and their password setting are described in the
-  [backend setup](backend/README.md#setup). Without SMTP settings, payment
-  link emails go to a throwaway Ethereal test mailbox, never to real people,
-  and staff get a **View test email** link to see what the client received.
+  [backend setup](backend/README.md#setup). Payment link emails always go to
+  a test mailbox, never to real people: locally an automatic Ethereal mailbox
+  with a **View test email** link, and on Render a Mailtrap sandbox.
 - Current calculation code accepts 0% or 5% demo tax; expand supported rates only
   through an agreed contract change. Round tax half up once on the subtotal.
 - The backend owns totals, payment status and receipt eligibility.

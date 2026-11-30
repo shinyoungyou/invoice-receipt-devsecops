@@ -75,9 +75,14 @@ creates a throwaway [Ethereal](https://ethereal.email/) test mailbox
 see **View test email**, which opens the email as the client would receive it.
 The mailbox lasts until the server restarts, and anyone with a preview link
 can open it, so use fictional clients only. This needs internet access. To
-deliver real email instead, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
-`SMTP_PASS` and `MAIL_FROM`. The startup log shows `Payment link emails: smtp`
-or `ethereal`. Never commit `.env`.
+use an SMTP server instead, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
+`SMTP_PASS` and `MAIL_FROM`; for example a free [Mailtrap](https://mailtrap.io/)
+Sandbox (`sandbox.smtp.mailtrap.io`, port 2525), which also catches every email.
+This is required on Render's free plan, which blocks ports 25, 465 and 587, so
+Ethereal cannot connect there. With SMTP set there is no **View test email**
+link; open the Mailtrap sandbox instead. The startup log shows
+`Payment link emails: smtp` or `ethereal`. Put real credentials only in `.env`
+or the Render dashboard, never in `.env.example`.
 
 The invoice API and test suite run with the example settings. Only a live
 USD estimate needs a connection to the Bank of Canada. Checkout needs Stripe
