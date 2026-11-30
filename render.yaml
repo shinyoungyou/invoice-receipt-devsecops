@@ -7,8 +7,8 @@ services:
     plan: free
     region: oregon
     branch: main
-    # Deploy a commit on main only after its GitHub checks pass.
-    autoDeployTrigger: checksPass
+    # Deploy every commit on main; PRs into main must pass the required checks first.
+    autoDeployTrigger: commit
     # NODE_ENV=production would skip devDependencies, and Vite is one, so the
     # frontend install includes them. --ignore-scripts matches CI (S6505).
     buildCommand: >-
