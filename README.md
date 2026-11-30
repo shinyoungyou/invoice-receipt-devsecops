@@ -6,6 +6,7 @@ Express and SQLite backend implements invoice creation, search, details,
 currency estimates, Stripe test checkout, verified webhooks and PDF receipts.
 A plain HTML, Tailwind CSS and JavaScript frontend (built with Vite) covers the
 whole journey; see the [frontend README](frontend/README.md) to run it.
+Live site: https://invoice-receipt-devsecops.onrender.com
 
 ## Run the backend
 
