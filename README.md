@@ -87,6 +87,40 @@ findings, reproduce a scan or maintain the repository credentials, see the
 [SonarQube dashboard](http://44.249.249.194:9000/dashboard?id=invoice) and
 [CI and scanner guide](.github/workflows/README.md).
 
+## Dependabot
+
+Dependabot is a GitHub service that checks the dependencies this project uses
+and opens pull requests (PRs) when it finds an eligible update. The team
+reviews each proposed change and its CI results before merging it.
+
+**Weekly version updates.** Once the [Dependabot configuration](.github/dependabot.yml)
+is on `main`, GitHub runs the checks automatically. To change their schedule
+or scope, edit that file in a PR.
+
+| What Dependabot checks | What to expect in a PR |
+| --- | --- |
+| npm packages in `backend/` and `frontend/` | Updates to the affected package manifest or lockfile. Routine minor and patch upgrades can share a PR. Major upgrades get individual PRs. |
+| GitHub Actions used in `.github/workflows/` | Updates to the action versions or commit SHAs referenced by CI workflows. |
+
+**Security updates.** A repository admin can enable **Dependency graph**,
+**Dependabot alerts** and **Dependabot security updates** under **Settings →
+Advanced Security**. With these enabled, a known vulnerability can trigger an
+alert and a fix PR as soon as a compatible patched version is available,
+independently of the weekly schedule. [GitHub security update guide](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-security-updates)
+
+**Run a check and review the result**
+
+1. To start a version check manually, open **Insights → Dependency graph →
+   Dependabot** on GitHub. Choose **Recent update jobs** for the dependency
+   file you want to check, then **Check for updates**.
+2. Open the job log to see what Dependabot found. A successful check can
+   finish without opening a PR if the dependencies are current.
+   [GitHub job and troubleshooting guide](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-errors)
+3. When Dependabot opens a PR, review the release notes and the changed
+   dependency files or workflow references. Check that the backend core,
+   payments and frontend CI checks pass, then follow the team's usual
+   teammate review and merge process.
+
 ## Completion criteria
 
 A teammate can clone, initialize the database, run checks, create and search an
