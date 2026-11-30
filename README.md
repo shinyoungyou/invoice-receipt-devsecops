@@ -27,7 +27,7 @@ Bank of Canada service.
 One Render web service runs the API and serves the built frontend from the
 same origin, so the browser needs no CORS and the frontend's same-origin `/api`
 guard is unchanged. [`render.yaml`](render.yaml) defines the service as a
-Blueprint. Render deploys a commit on `main` only after its GitHub checks pass.
+Blueprint. Render deploys every commit on main as soon as it lands; pull requests into main must pass the required checks first.
 
 1. In Render, choose **New → Blueprint**, connect this repository and apply
    `render.yaml`. Enter the four secret values when prompted (steps 2 and 3).
