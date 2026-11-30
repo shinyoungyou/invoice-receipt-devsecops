@@ -28,7 +28,7 @@ test('the home page shows the invoice list', async () => {
 
   await vi.waitFor(() => expect(app().querySelector('.empty-state')).not.toBeNull());
   expect(heading()).toBe('Invoices');
-  expect(document.title).toBe('Invoices · Invoice and Receipt Generator');
+  expect(document.title).toBe('Invoices · asterisk* invoices');
 });
 
 test('the search term is read from the URL', async () => {
@@ -55,7 +55,7 @@ test('a Stripe return URL loads that invoice and passes on the checkout result',
 
   await vi.waitFor(() => expect(heading()).toBe('Invoice INV-0001'));
   expect(fetchMock.mock.calls[0][0]).toBe('/api/invoices/inv_1');
-  expect(document.title).toBe('INV-0001 · Invoice and Receipt Generator');
+  expect(document.title).toBe('INV-0001 · asterisk* invoices');
   expect(app().querySelector('.payment-message').textContent).toMatch(/^Payment confirmed\. Paid on /);
 });
 
@@ -63,7 +63,7 @@ test('a missing invoice keeps the generic title', async () => {
   await start('/invoices/missing', () => errorResponse(404, 'INVOICE_NOT_FOUND', 'Invoice not found.'));
 
   await vi.waitFor(() => expect(heading()).toBe('Invoice not found'));
-  expect(document.title).toBe('Invoice · Invoice and Receipt Generator');
+  expect(document.title).toBe('Invoice · asterisk* invoices');
 });
 
 test('unknown paths show a not-found page', async () => {
@@ -91,7 +91,6 @@ test('creating an invoice opens its detail page', async () => {
     ? jsonResponse(201, invoice({ id: 'inv_new', invoiceNumber: 'INV-NEW' }))
     : jsonResponse(200, invoice({ id: 'inv_new', invoiceNumber: 'INV-NEW' })));
   const set = (field, value) => { app().querySelector(`[data-field="${field}"]`).value = value; };
-  set('sellerName', 'Seller');
   set('customerName', 'Customer');
   set('items[0].description', 'Item');
   set('items[0].unitPriceCents', '5');

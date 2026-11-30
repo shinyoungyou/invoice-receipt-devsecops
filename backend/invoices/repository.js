@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { validateInvoiceInput } from './validation.js';
 import { calculateInvoiceTotals } from './totals.js';
+import { DEFAULT_SELLER_NAME } from './seller.js';
 
 const summaryColumns = `id, invoice_number AS invoiceNumber, seller_name AS sellerName,
   customer_name AS customerName, currency, status, subtotal_cents AS subtotalCents,
@@ -28,19 +29,31 @@ export function listInvoices(db, { q, limit, offset }) {
   return rows.map(withReceiptUrl);
 }
 
-export function createInvoice(db, body) {
+// Next number in the INV-0001, INV-0002, ... sequence. Older databases may hold
+// UUID-style numbers (INV-5489...-...), which are skipped because their suffix
+// is not all digits. Must run inside the write transaction so two creates
+// cannot take the same number; the UNIQUE column is the final guard.
+function nextInvoiceNumber(db) {
+  const { last } = db.prepare(`SELECT COALESCE(MAX(CAST(substr(invoice_number, 5) AS INTEGER)), 0) AS last
+    FROM invoices
+    WHERE invoice_number GLOB 'INV-[0-9]*' AND substr(invoice_number, 5) NOT GLOB '*[^0-9]*'`).get();
+  return `INV-${String(last + 1).padStart(4, '0')}`;
+}
+
+export function createInvoice(db, body, { sellerName = DEFAULT_SELLER_NAME } = {}) {
   const input = validateInvoiceInput(body);
   const totals = calculateInvoiceTotals(input.items, input.taxRateBps);
   const id = randomUUID();
-  const invoiceNumber = `INV-${id.toUpperCase()}`;
   const timestamp = new Date().toISOString();
+  let invoiceNumber;
   db.exec('BEGIN IMMEDIATE');
   try {
+    invoiceNumber = nextInvoiceNumber(db);
     db.prepare(`INSERT INTO invoices (
       id, invoice_number, seller_name, customer_name, currency,
       subtotal_cents, tax_rate_bps, tax_cents, total_cents, created_at, updated_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
-      id, invoiceNumber, input.sellerName, input.customerName, input.currency,
+      id, invoiceNumber, sellerName, input.customerName, input.currency,
       totals.subtotalCents, totals.taxRateBps, totals.taxCents, totals.totalCents, timestamp, timestamp
     );
     const addItem = db.prepare(`INSERT INTO invoice_items (
@@ -55,7 +68,7 @@ export function createInvoice(db, body) {
     throw error;
   }
   return {
-    id, invoiceNumber, sellerName: input.sellerName, customerName: input.customerName,
+    id, invoiceNumber, sellerName, customerName: input.customerName,
     currency: input.currency, status: 'unpaid', ...totals,
     createdAt: timestamp, updatedAt: timestamp, paidAt: null, receiptUrl: null
   };

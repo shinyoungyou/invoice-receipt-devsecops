@@ -3,7 +3,7 @@ import { openDatabase } from '../../db/database.js';
 import app from '../../app.js';
 
 export const input = {
-  sellerName: 'Demo Donair', customerName: 'Guest', taxRateBps: 500,
+  customerName: 'Guest', taxRateBps: 500,
   items: [
     { description: 'Donair', quantity: 2, unitPriceCents: 1299 },
     { description: 'Fries', quantity: 1, unitPriceCents: 499 }

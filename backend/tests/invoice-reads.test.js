@@ -23,7 +23,7 @@ test('search matches literal text in names and invoice number and returns ordere
   const list = (query = '') => fetch(url + query).then(response => response.json());
   assert.deepEqual(await list(), []);
   const first = await (await create({ ...input, customerName: 'Sam_100%' })).json();
-  const second = await (await create({ ...input, sellerName: 'Cafe' })).json();
+  const second = await (await create({ ...input, customerName: 'Cafe' })).json();
   db.prepare("UPDATE invoices SET created_at = '2026-10-01' WHERE id = ?").run(first.id);
   db.prepare("UPDATE invoices SET created_at = '2026-10-02' WHERE id = ?").run(second.id);
   assert.deepEqual((await list()).map(row => row.id), [second.id, first.id]);
@@ -31,10 +31,12 @@ test('search matches literal text in names and invoice number and returns ordere
   assert.equal(page.id, first.id);
   assert.equal(page.items, undefined);
   assert.equal(page.receiptUrl, null);
-  for (const term of [' sam_ ', '100%', first.invoiceNumber.toLowerCase(), 'donair']) {
+  for (const term of [' sam_ ', '100%', first.invoiceNumber.toLowerCase()]) {
     const rows = await list('?q=' + encodeURIComponent(term));
     assert.deepEqual(rows.map(row => row.id), [first.id]);
   }
+  assert.deepEqual((await list('?q=cafe')).map(row => row.id), [second.id]);
+  assert.deepEqual((await list('?q=ASTERISK')).map(row => row.id), [second.id, first.id]);
   assert.deepEqual(await list('?q=unknown'), []);
 });
 

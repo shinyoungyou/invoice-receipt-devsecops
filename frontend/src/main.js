@@ -5,9 +5,10 @@ import { renderInvoiceDetail } from './views/invoice-detail.js';
 import { renderInvoiceForm } from './views/invoice-form.js';
 import { renderInvoiceList } from './views/invoice-list.js';
 import { link, showUnexpectedError } from './views/shared.js';
+import { STUDIO } from './studio.js';
 
 const app = document.querySelector('#app');
-const APP_NAME = 'Invoice and Receipt Generator';
+const APP_NAME = `${STUDIO.name} invoices`;
 
 // Aborts the previous screen's requests so a slow response cannot
 // overwrite the screen the user has already moved to.

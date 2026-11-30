@@ -45,7 +45,7 @@ test('receipt content comes from the stored invoice, items and payment date', as
   assert.deepEqual(buildReceipt(invoice), {
     title: 'Payment receipt',
     invoiceNumber: invoice.invoiceNumber,
-    sellerName: 'Demo Donair',
+    sellerName: 'asterisk*',
     customerName: 'Guest',
     paidAt: 'November 14, 2026, 15:00 UTC',
     status: 'PAID',

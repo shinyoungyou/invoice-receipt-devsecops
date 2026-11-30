@@ -4,12 +4,12 @@ import { validateInvoiceInput } from '../invoices/validation.js';
 import { calculateInvoiceTotals } from '../invoices/totals.js';
 
 const item = { description: ' Donair ', quantity: 1, unitPriceCents: 10 };
-const invoice = { sellerName: ' Shop ', customerName: ' Guest ', items: [item], taxRateBps: 500 };
+const invoice = { customerName: ' Guest ', items: [item], taxRateBps: 500 };
 
 test('validation normalizes a copy and defaults to CAD', () => {
   const clean = validateInvoiceInput(invoice);
   assert.equal(clean.currency, 'CAD');
-  assert.equal(clean.sellerName, 'Shop');
+  assert.equal(clean.sellerName, undefined);
   assert.equal(clean.customerName, 'Guest');
   assert.equal(clean.items[0].description, 'Donair');
   assert.equal(item.description, ' Donair ');
@@ -18,7 +18,8 @@ test('validation normalizes a copy and defaults to CAD', () => {
 
 test('invalid invoice fields and server-owned fields identify the offending input', () => {
   for (const [changes, field] of [
-    [{ sellerName: '  ' }, 'sellerName'], [{ customerName: 'a'.repeat(201) }, 'customerName'],
+    [{ sellerName: 'Other Shop' }, 'sellerName'], [{ customerName: '  ' }, 'customerName'],
+    [{ customerName: 'a'.repeat(201) }, 'customerName'],
     [{ currency: null }, 'currency'], [{ currency: 'USD' }, 'currency'], [{ status: 'paid' }, 'status'],
     [{ totalCents: 0 }, 'totalCents'], [{ id: 'demo' }, 'id'], [{ taxRateBps: '500' }, 'taxRateBps'],
     [{ items: [] }, 'items'], [{ items: Array(101).fill(item) }, 'items'],
