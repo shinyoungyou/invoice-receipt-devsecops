@@ -105,14 +105,54 @@ test('renders stored text as text, not HTML', async () => {
   expect(text('tbody td')).toBe('<img src=x onerror=alert(1)>');
 });
 
-test('an unknown invoice shows a not-found page with a way back', async () => {
+test('an unknown invoice shows a not-found page, with a way back for staff only', async () => {
   stubFetch(() => errorResponse(404, 'INVOICE_NOT_FOUND', 'Invoice not found.'));
 
-  const result = await renderInvoiceDetail(container, { id: 'missing' });
+  const result = await renderInvoiceDetail(container, { id: 'missing', staff: true });
 
   expect(result).toBeNull();
   expect(text('h1')).toBe('Invoice not found');
   expect(container.querySelector('a[data-link]').getAttribute('href')).toBe('/');
+
+  await renderInvoiceDetail(container, { id: 'missing' });
+  expect(text('h1')).toBe('Invoice not found');
+  expect(container.querySelector('a[data-link]')).toBeNull();
+});
+
+describe('client and staff views', () => {
+  test('a client (signed out) sees the invoice and Pay button, but no staff links or tools', async () => {
+    stubFetch(() => jsonResponse(200, invoice()));
+
+    await renderInvoiceDetail(container, { id: 'inv_1' });
+
+    expect(text('h1')).toBe('Invoice INV-0001');
+    expect(container.querySelector('a[href="/"]')).toBeNull();
+    expect(container.querySelector('.payment-link')).toBeNull();
+    expect(container.querySelector('.send-link')).toBeNull();
+    expect(text('.client-email')).toBe('billing@customer.test');
+    expect(container.querySelector('.pay')).not.toBeNull();
+  });
+
+  test('staff see the way back and the payment link panel on an unpaid invoice', async () => {
+    stubFetch(() => jsonResponse(200, invoice()));
+
+    await renderInvoiceDetail(container, { id: 'inv_1', staff: true });
+
+    expect(container.querySelector('a[href="/"]').textContent).toBe('← All invoices');
+    expect(text('.send-link')).toBe('Email payment link');
+    expect(text('.link-status')).toBe('Not sent yet');
+  });
+
+  test('staff do not get a payment link panel on a paid invoice', async () => {
+    stubFetch(() => jsonResponse(200, invoice({
+      status: 'paid', paidAt: '2026-11-19T19:30:00.000Z', receiptUrl: '/api/invoices/inv_1/receipt'
+    })));
+
+    await renderInvoiceDetail(container, { id: 'inv_1', staff: true });
+
+    expect(container.querySelector('.send-link')).toBeNull();
+    expect(text('.payment-link')).toBe('');
+  });
 });
 
 test('an unsafe invoice ID in the URL shows the not-found page and sends no request', async () => {

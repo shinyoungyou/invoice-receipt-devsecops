@@ -60,6 +60,25 @@ check connectivity. With the defaults it returns
 {"status":"ok","service":"invoice-receipt-backend"}
 ```
 
+### Staff accounts and payment link emails
+
+Only asterisk\* employees sign in. At every start the server creates or
+updates two demo staff accounts, `alex@asterisk.test` and `sam@asterisk.test`.
+Both use the password in `DEMO_USER_PASSWORD` in `.env`; the example file sets
+a demo value. If it is blank, the server warns and nobody can sign in. Changing
+it resets both passwords and signs everyone out.
+
+Staff add the client's email to each invoice and click **Email payment link**.
+No email setup is needed for testing: with `SMTP_HOST` blank, the first send
+creates a throwaway [Ethereal](https://ethereal.email/) test mailbox
+(Nodemailer's fake SMTP service, so nothing reaches a real inbox). Staff then
+see **View test email**, which opens the email as the client would receive it.
+The mailbox lasts until the server restarts, and anyone with a preview link
+can open it, so use fictional clients only. This needs internet access. To
+deliver real email instead, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
+`SMTP_PASS` and `MAIL_FROM`. The startup log shows `Payment link emails: smtp`
+or `ethereal`. Never commit `.env`.
+
 The invoice API and test suite run with the example settings. Only a live
 USD estimate needs a connection to the Bank of Canada. Checkout needs Stripe
 test-mode keys in `.env`; without them checkout and the webhook return
@@ -69,27 +88,38 @@ and tests. See the [shared scan instructions](../.github/workflows/README.md).
 
 ## Try an invoice
 
-With the server running on the default port, open a second terminal, run
-`node` and paste the following into its interactive prompt. This saves a
-fictional invoice in the local database and fetches it using the returned ID.
+With the server running on the default port, open a second terminal in
+`backend/`, run `node --env-file=.env` and paste the following into its
+interactive prompt. It signs in as a demo employee, saves a fictional invoice
+in the local database, fetches it as a signed-out client would, and sends the
+payment link.
 
 ```js
-const invoices = 'http://127.0.0.1:3000/api/invoices'
-const response = await fetch(invoices, {
+const api = 'http://127.0.0.1:3000/api'
+const login = await fetch(api + '/auth/login', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email: 'alex@asterisk.test', password: process.env.DEMO_USER_PASSWORD })
+})
+const cookie = login.headers.get('set-cookie').split(';')[0]
+const response = await fetch(api + '/invoices', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Cookie: cookie },
   body: JSON.stringify({
-    customerName: 'Main Street Florist', taxRateBps: 500,
+    customerName: 'Main Street Florist', customerEmail: 'accounts@mainstreetflorist.test', taxRateBps: 500,
     items: [{ description: 'Landing page design', quantity: 1, unitPriceCents: 120000 }]
   })
 })
 const invoice = await response.json()
-console.log(response.status, invoice.status, invoice.totalCents)
-const detail = await fetch(invoices + '/' + invoice.id)
+console.log(login.status, response.status, invoice.status, invoice.totalCents)
+const detail = await fetch(api + '/invoices/' + invoice.id)
 console.log(detail.status, (await detail.json()).id === invoice.id)
+const sent = await fetch(api + '/invoices/' + invoice.id + '/send-payment-link', { method: 'POST', headers: { Cookie: cookie } })
+console.log(sent.status, (await sent.json()).paymentLinkSentAt !== null)
 ```
 
-Expect `201 unpaid 126000` and `200 true`. The seller is `asterisk*` unless
+Expect `200 201 unpaid 126000`, `200 true` and `200 true`. Without SMTP
+settings, the send response's `emailPreviewUrl` opens the test email. The seller is `asterisk*` unless
 `SELLER_NAME` in `.env` says otherwise. Enter `.exit` to leave the Node prompt.
 For search and conversion requests, see the [API contract](../docs/api-contract.md).
 

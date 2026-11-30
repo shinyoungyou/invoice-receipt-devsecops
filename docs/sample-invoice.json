@@ -4,6 +4,7 @@
     "invoiceNumber": "INV-0001",
     "sellerName": "asterisk*",
     "customerName": "Main Street Florist",
+    "customerEmail": "accounts@mainstreetflorist.test",
     "currency": "CAD",
     "status": "unpaid",
     "items": [
@@ -21,6 +22,7 @@
     "createdAt": "2026-11-09T18:00:00.000Z",
     "updatedAt": "2026-11-09T18:00:00.000Z",
     "paidAt": null,
+    "paymentLinkSentAt": null,
     "receiptUrl": null
   },
   {
@@ -28,6 +30,7 @@
     "invoiceNumber": "INV-0002",
     "sellerName": "asterisk*",
     "customerName": "Kitsilano Coffee Co.",
+    "customerEmail": "billing@kitscoffee.test",
     "currency": "CAD",
     "status": "paid",
     "items": [
@@ -57,6 +60,7 @@
     "createdAt": "2026-11-09T19:00:00.000Z",
     "updatedAt": "2026-11-10T17:30:00.000Z",
     "paidAt": "2026-11-10T17:30:00.000Z",
+    "paymentLinkSentAt": "2026-11-09T19:05:00.000Z",
     "receiptUrl": "/api/invoices/inv_demo_002/receipt"
   },
   {
@@ -64,6 +68,7 @@
     "invoiceNumber": "INV-0003",
     "sellerName": "asterisk*",
     "customerName": "Pinewood Outfitters (Seattle)",
+    "customerEmail": "ap@pinewoodoutfitters.test",
     "currency": "CAD",
     "status": "unpaid",
     "items": [
@@ -87,6 +92,7 @@
     "createdAt": "2026-11-09T20:00:00.000Z",
     "updatedAt": "2026-11-09T20:00:00.000Z",
     "paidAt": null,
+    "paymentLinkSentAt": null,
     "receiptUrl": null
   }
 ]

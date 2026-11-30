@@ -22,6 +22,21 @@ design, development and hosting setup, and clients pay in CAD with Stripe.
 - The palette (studio orange `brand-*` and `paper` background) is defined in
   `src/style.css`.
 
+## Staff and clients
+
+- **Staff** (asterisk\* employees) sign in at `/login` with a demo account
+  from the [backend setup](../backend/README.md#staff-accounts-and-payment-link-emails).
+  They see the invoice list, search, the new-invoice form, and on each unpaid
+  invoice an **Email payment link** button and **Copy link**. The header shows
+  who is signed in and a **Sign out** button.
+- **Clients** never sign in. The emailed link opens `/invoices/:id`, which
+  shows the invoice, the USD estimate, **Pay with Stripe** and, once paid, the
+  receipt, with no link to other invoices.
+- Opening a staff page while signed out goes to `/login`. If a session expires,
+  the next staff request returns to `/login` (the `auth-required` event in
+  `src/api.js`). Hiding staff controls is only for clarity: the backend checks
+  the session on every staff endpoint.
+
 ## Setup
 
 Use Node.js 22.23.4, the same version as CI and the backend. With nvm, run

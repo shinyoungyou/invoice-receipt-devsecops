@@ -4,9 +4,10 @@ import { calculateInvoiceTotals } from './totals.js';
 import { DEFAULT_SELLER_NAME } from './seller.js';
 
 const summaryColumns = `id, invoice_number AS invoiceNumber, seller_name AS sellerName,
-  customer_name AS customerName, currency, status, subtotal_cents AS subtotalCents,
+  customer_name AS customerName, customer_email AS customerEmail, currency, status, subtotal_cents AS subtotalCents,
   tax_rate_bps AS taxRateBps, tax_cents AS taxCents, total_cents AS totalCents,
-  created_at AS createdAt, updated_at AS updatedAt, paid_at AS paidAt`;
+  created_at AS createdAt, updated_at AS updatedAt, paid_at AS paidAt,
+  payment_link_sent_at AS paymentLinkSentAt`;
 
 function withReceiptUrl(row) {
   const receiptUrl = row.status === 'paid' ? `/api/invoices/${encodeURIComponent(row.id)}/receipt` : null;
@@ -24,8 +25,8 @@ export function getInvoice(db, id) {
 export function listInvoices(db, { q, limit, offset }) {
   const rows = db.prepare(`SELECT ${summaryColumns} FROM invoices
     WHERE instr(lower(invoice_number), lower(?)) > 0 OR instr(lower(seller_name), lower(?)) > 0
-       OR instr(lower(customer_name), lower(?)) > 0
-    ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`).all(q, q, q, limit, offset);
+       OR instr(lower(customer_name), lower(?)) > 0 OR instr(lower(coalesce(customer_email, '')), lower(?)) > 0
+    ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`).all(q, q, q, q, limit, offset);
   return rows.map(withReceiptUrl);
 }
 
@@ -50,10 +51,10 @@ export function createInvoice(db, body, { sellerName = DEFAULT_SELLER_NAME } = {
   try {
     invoiceNumber = nextInvoiceNumber(db);
     db.prepare(`INSERT INTO invoices (
-      id, invoice_number, seller_name, customer_name, currency,
+      id, invoice_number, seller_name, customer_name, customer_email, currency,
       subtotal_cents, tax_rate_bps, tax_cents, total_cents, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
-      id, invoiceNumber, sellerName, input.customerName, input.currency,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+      id, invoiceNumber, sellerName, input.customerName, input.customerEmail, input.currency,
       totals.subtotalCents, totals.taxRateBps, totals.taxCents, totals.totalCents, timestamp, timestamp
     );
     const addItem = db.prepare(`INSERT INTO invoice_items (
@@ -68,8 +69,14 @@ export function createInvoice(db, body, { sellerName = DEFAULT_SELLER_NAME } = {
     throw error;
   }
   return {
-    id, invoiceNumber, sellerName, customerName: input.customerName,
+    id, invoiceNumber, sellerName, customerName: input.customerName, customerEmail: input.customerEmail,
     currency: input.currency, status: 'unpaid', ...totals,
-    createdAt: timestamp, updatedAt: timestamp, paidAt: null, receiptUrl: null
+    createdAt: timestamp, updatedAt: timestamp, paidAt: null, paymentLinkSentAt: null, receiptUrl: null
   };
+}
+
+/** Records that the payment link was emailed. Only an unpaid invoice is updated. */
+export function markPaymentLinkSent(db, id, timestamp = new Date().toISOString()) {
+  db.prepare(`UPDATE invoices SET payment_link_sent_at = ?, updated_at = ?
+    WHERE id = ? AND status = 'unpaid'`).run(timestamp, timestamp, id);
 }

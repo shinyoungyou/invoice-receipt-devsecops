@@ -34,6 +34,19 @@ function integerInRange(value, field, minimum, maximum) {
   return value;
 }
 
+// A practical check, not full RFC 5322: one @, a dotted domain, no spaces or
+// control characters (which also blocks email header injection), at most 254.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
+
+export function validateEmail(value, field) {
+  const email = typeof value === 'string' ? value.trim() : '';
+  if (!email || email.length > 254 || CONTROL_CHARACTERS.test(email) || !EMAIL_PATTERN.test(email)) {
+    throw new InvoiceValidationError(field, 'Enter a valid email address.');
+  }
+  return email;
+}
+
 export function validateTaxRate(rate) {
   if (rate !== 0 && rate !== 500) {
     throw new InvoiceValidationError('taxRateBps', 'Supported demo tax rates are 0 and 500 basis points.');
@@ -58,12 +71,13 @@ export function validateItems(items) {
 
 export function validateInvoiceInput(value) {
   // sellerName is server configuration (invoices/seller.js), so clients cannot send it.
-  checkFields(value, 'invoice', ['customerName', 'currency', 'taxRateBps', 'items']);
+  checkFields(value, 'invoice', ['customerName', 'customerEmail', 'currency', 'taxRateBps', 'items']);
   if (value.currency !== undefined && value.currency !== 'CAD') {
     throw new InvoiceValidationError('currency', 'Invoices must use CAD.');
   }
   return {
     customerName: trimmedText(value.customerName, 'customerName', 200),
+    customerEmail: validateEmail(value.customerEmail, 'customerEmail'),
     currency: 'CAD',
     taxRateBps: validateTaxRate(value.taxRateBps),
     items: validateItems(value.items)

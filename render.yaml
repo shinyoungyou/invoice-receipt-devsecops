@@ -36,3 +36,21 @@ services:
         sync: false
       - key: CHECKOUT_CANCEL_URL
         sync: false
+      # Render's proxy sits in front of the app; trust one hop for req.ip.
+      - key: TRUST_PROXY
+        value: "1"
+      # Staff sign-in and payment link emails (see backend/.env.example).
+      - key: DEMO_USER_PASSWORD
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false

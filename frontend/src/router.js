@@ -4,6 +4,7 @@
 export function matchRoute(pathname) {
   if (pathname === '/' || pathname === '/invoices') return { name: 'list' };
   if (pathname === '/invoices/new') return { name: 'new' };
+  if (pathname === '/login') return { name: 'login' };
 
   const match = /^\/invoices\/([^/]+)\/?$/.exec(pathname);
   if (match) {

@@ -4,13 +4,14 @@ import { validateInvoiceInput } from '../invoices/validation.js';
 import { calculateInvoiceTotals } from '../invoices/totals.js';
 
 const item = { description: ' Donair ', quantity: 1, unitPriceCents: 10 };
-const invoice = { customerName: ' Guest ', items: [item], taxRateBps: 500 };
+const invoice = { customerName: ' Guest ', customerEmail: ' guest@client.test ', items: [item], taxRateBps: 500 };
 
 test('validation normalizes a copy and defaults to CAD', () => {
   const clean = validateInvoiceInput(invoice);
   assert.equal(clean.currency, 'CAD');
   assert.equal(clean.sellerName, undefined);
   assert.equal(clean.customerName, 'Guest');
+  assert.equal(clean.customerEmail, 'guest@client.test');
   assert.equal(clean.items[0].description, 'Donair');
   assert.equal(item.description, ' Donair ');
   assert.notEqual(clean.items[0], item);
@@ -20,6 +21,12 @@ test('invalid invoice fields and server-owned fields identify the offending inpu
   for (const [changes, field] of [
     [{ sellerName: 'Other Shop' }, 'sellerName'], [{ customerName: '  ' }, 'customerName'],
     [{ customerName: 'a'.repeat(201) }, 'customerName'],
+    [{ customerEmail: undefined }, 'customerEmail'], [{ customerEmail: '' }, 'customerEmail'],
+    [{ customerEmail: 'no-at-sign.test' }, 'customerEmail'], [{ customerEmail: 'a@b' }, 'customerEmail'],
+    [{ customerEmail: 'a b@client.test' }, 'customerEmail'], [{ customerEmail: 'a@@client.test' }, 'customerEmail'],
+    [{ customerEmail: 'a@client.test\nBcc: x@evil.test' }, 'customerEmail'],
+    [{ customerEmail: 'a@client.test\u0000' }, 'customerEmail'], [{ customerEmail: 'a@client..test' }, 'customerEmail'],
+    [{ customerEmail: `${'a'.repeat(250)}@b.co` }, 'customerEmail'], [{ customerEmail: 42 }, 'customerEmail'],
     [{ currency: null }, 'currency'], [{ currency: 'USD' }, 'currency'], [{ status: 'paid' }, 'status'],
     [{ totalCents: 0 }, 'totalCents'], [{ id: 'demo' }, 'id'], [{ taxRateBps: '500' }, 'taxRateBps'],
     [{ items: [] }, 'items'], [{ items: Array(101).fill(item) }, 'items'],

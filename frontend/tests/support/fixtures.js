@@ -47,6 +47,7 @@ export function summary(overrides = {}) {
     invoiceNumber: 'INV-0001',
     sellerName: 'asterisk*',
     customerName: 'Demo Customer',
+    customerEmail: 'billing@customer.test',
     currency: 'CAD',
     status: 'unpaid',
     subtotalCents: 2598,
@@ -56,6 +57,7 @@ export function summary(overrides = {}) {
     createdAt: '2026-11-19T18:00:00.000Z',
     updatedAt: '2026-11-19T18:00:00.000Z',
     paidAt: null,
+    paymentLinkSentAt: null,
     receiptUrl: null,
     ...overrides
   };
@@ -70,3 +72,21 @@ export function invoice(overrides = {}) {
     ...overrides
   };
 }
+
+export const staffUser = { email: 'alex@asterisk.test', displayName: 'Alex Rivera' };
+
+// Answers the sign-in check: a signed-in staff member by default, or a
+// signed-out visitor (a client) when `user` is null.
+export function withSession(respond, user = staffUser) {
+  return (url, init) => {
+    if (url === '/api/auth/me') {
+      return user ? jsonResponse(200, { user }) : errorResponse(401, 'AUTH_REQUIRED', 'Sign in to continue.');
+    }
+    return respond(url, init);
+  };
+}
+
+// The API calls a test cares about, without the sign-in check and USD estimate.
+export const appCalls = fetchMock => fetchMock.mock.calls
+  .map(([url, init]) => [url, init])
+  .filter(([url]) => url !== '/api/auth/me' && !url.includes('/conversion'));

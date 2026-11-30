@@ -4,6 +4,7 @@ import { formatMoney, formatTaxRate } from '../money.js';
 import { errorBanner, formatDateTime, isAbort, link, loading, showUnexpectedError, statusBadge } from './shared.js';
 import { showPayment } from './payment.js';
 import { showUsdEstimate } from './usd-estimate.js';
+import { showPaymentLinkPanel } from './payment-link.js';
 
 function itemsTable(invoice) {
   const money = cents => el('td', { class: 'px-3 py-2 text-right tabular-nums', text: formatMoney(cents) });
@@ -35,12 +36,13 @@ function itemsTable(invoice) {
   ]);
 }
 
-function detailView(invoice) {
+function detailView(invoice, { staff }) {
   const dates = [`Issued ${formatDateTime(invoice.createdAt)}`];
   if (invoice.paidAt) dates.push(`Paid ${formatDateTime(invoice.paidAt)}`);
 
   return el('article', { class: 'invoice-detail space-y-6' }, [
-    link('/', '← All invoices', 'text-sm text-brand-700 underline hover:text-brand-900'),
+    // Clients reach this page from their email; only staff get the way back to every invoice.
+    staff && link('/', '← All invoices', 'text-sm text-brand-700 underline hover:text-brand-900'),
     el('header', { class: 'space-y-2' }, [
       el('div', { class: 'flex flex-wrap items-center gap-3' }, [
         el('h1', { class: 'break-all text-2xl font-semibold', tabindex: -1, text: `Invoice ${invoice.invoiceNumber}` }),
@@ -55,11 +57,13 @@ function detailView(invoice) {
       ]),
       el('div', {}, [
         el('dt', { class: 'text-sm text-stone-600', text: 'Billed to' }),
-        el('dd', { class: 'font-medium', text: invoice.customerName })
+        el('dd', { class: 'font-medium', text: invoice.customerName }),
+        invoice.customerEmail && el('dd', { class: 'client-email text-sm text-stone-600', text: invoice.customerEmail })
       ])
     ]),
     itemsTable(invoice),
     el('section', { class: 'usd-estimate', 'aria-label': 'USD estimate', 'aria-live': 'polite' }),
+    staff && el('section', { class: 'payment-link space-y-2 rounded-md border border-stone-200 bg-white p-4', 'aria-label': 'Payment link' }),
     el('section', { class: 'payment space-y-3', 'aria-label': 'Payment' })
   ]);
 }
@@ -68,7 +72,7 @@ function detailView(invoice) {
  * Loads one invoice and renders it, or a not-found / error state.
  * `checkout` is the ?checkout= value Stripe adds when it sends the browser back.
  */
-export async function renderInvoiceDetail(container, { id, signal, checkout = null } = {}) {
+export async function renderInvoiceDetail(container, { id, signal, checkout = null, staff = false } = {}) {
   container.replaceChildren(loading('Loading invoice…'));
 
   let invoice;
@@ -80,28 +84,29 @@ export async function renderInvoiceDetail(container, { id, signal, checkout = nu
       container.replaceChildren(el('div', { class: 'not-found space-y-3' }, [
         el('h1', { class: 'text-2xl font-semibold', tabindex: -1, text: 'Invoice not found' }),
         el('p', { class: 'text-stone-600', text: 'It may have been mistyped, or it does not exist.' }),
-        link('/', 'Back to all invoices')
+        staff && link('/', 'Back to all invoices')
       ]));
     } else {
       container.replaceChildren(errorBanner(`Could not load this invoice. ${error.message}`, () => {
-        renderInvoiceDetail(container, { id, signal, checkout }).catch(err => showUnexpectedError(container, err));
+        renderInvoiceDetail(container, { id, signal, checkout, staff }).catch(err => showUnexpectedError(container, err));
       }));
     }
     return null;
   }
 
-  showInvoice(container, invoice, { signal, checkout });
+  showInvoice(container, invoice, { signal, checkout, staff });
   return invoice;
 }
 
-function showInvoice(container, invoice, { signal, checkout }) {
-  container.replaceChildren(detailView(invoice));
+function showInvoice(container, invoice, { signal, checkout, staff }) {
+  container.replaceChildren(detailView(invoice, { staff }));
   showUsdEstimate(container.querySelector('.usd-estimate'), { invoiceId: invoice.id, signal });
+  if (staff) showPaymentLinkPanel(container.querySelector('.payment-link'), { invoice, signal });
   showPayment(container.querySelector('.payment'), {
     invoice,
     checkout,
     signal,
     // Polling saw the webhook's result: redraw the whole invoice as paid.
-    onPaid: paid => showInvoice(container, paid, { signal, checkout })
+    onPaid: paid => showInvoice(container, paid, { signal, checkout, staff })
   });
 }

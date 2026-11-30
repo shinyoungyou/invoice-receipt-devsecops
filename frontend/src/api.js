@@ -74,7 +74,19 @@ async function errorFrom(response) {
   });
 }
 
-async function request(path, { method = 'GET', body, signal } = {}) {
+// Fired when a staff-only request finds the session gone (expired or signed
+// out elsewhere), so the app can send the user back to the sign-in page.
+export const AUTH_REQUIRED_EVENT = 'auth-required';
+
+async function failure(response, { notifyAuth = true } = {}) {
+  const error = await errorFrom(response);
+  if (notifyAuth && error.code === 'AUTH_REQUIRED') {
+    globalThis.dispatchEvent(new CustomEvent(AUTH_REQUIRED_EVENT));
+  }
+  return error;
+}
+
+async function request(path, { method = 'GET', body, signal, notifyAuth } = {}) {
   const init = { method, signal, headers: { Accept: 'application/json' } };
   if (body !== undefined) {
     init.headers['Content-Type'] = 'application/json';
@@ -82,7 +94,8 @@ async function request(path, { method = 'GET', body, signal } = {}) {
   }
 
   const response = await send(path, init);
-  if (!response.ok) throw await errorFrom(response);
+  if (!response.ok) throw await failure(response, { notifyAuth });
+  if (response.status === 204) return null;
 
   const data = await readJson(response);
   if (data === null) {
@@ -114,6 +127,30 @@ function invoicePath(id, suffix = '') {
   return `/invoices/${id}${suffix}`;
 }
 
+// ---------- staff sign-in ----------
+// The session lives in an HttpOnly cookie that page scripts cannot read; the
+// browser sends it with every same-origin request.
+
+export async function login(email, password, options) {
+  return (await request('/auth/login', { ...options, method: 'POST', body: { email, password }, notifyAuth: false })).user;
+}
+
+export function logout(options) {
+  return request('/auth/logout', { ...options, method: 'POST', notifyAuth: false });
+}
+
+/** The signed-in staff member, or null for a signed-out visitor (a client). */
+export async function getCurrentUser(options) {
+  try {
+    return (await request('/auth/me', { ...options, notifyAuth: false })).user;
+  } catch (error) {
+    if (error.code === 'AUTH_REQUIRED') return null;
+    throw error;
+  }
+}
+
+// ---------- invoices ----------
+
 export function createInvoice(invoice, options) {
   return request('/invoices', { ...options, method: 'POST', body: invoice });
 }
@@ -134,6 +171,11 @@ export function getInvoice(id, options) {
 
 export function getUsdEstimate(id, options) {
   return request(invoicePath(id, '/conversion?currency=USD'), options);
+}
+
+/** Staff only: emails the client a link to pay this invoice. Resolves to the updated invoice. */
+export function sendPaymentLink(id, options) {
+  return request(invoicePath(id, '/send-payment-link'), { ...options, method: 'POST' });
 }
 
 // Takes no body: the server charges the stored CAD total, never a client amount.

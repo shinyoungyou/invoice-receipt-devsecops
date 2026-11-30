@@ -31,7 +31,7 @@ guard is unchanged. [`render.yaml`](render.yaml) defines the service as a
 Blueprint. Render deploys every commit on main as soon as it lands; pull requests into main must pass the required checks first.
 
 1. In Render, choose **New → Blueprint**, connect this repository and apply
-   `render.yaml`. Enter the four secret values when prompted (steps 2 and 3).
+   `render.yaml`. Enter the secret values when prompted (steps 2 to 4).
 2. In the Stripe Dashboard (test mode), add a webhook endpoint for
    `https://<service>.onrender.com/api/webhooks/stripe` with the events
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
@@ -41,11 +41,18 @@ Blueprint. Render deploys every commit on main as soon as it lands; pull request
 3. Set the return URLs to the deployed site:
    `CHECKOUT_SUCCESS_URL=https://<service>.onrender.com/invoices/{INVOICE_ID}?checkout=success`
    and `CHECKOUT_CANCEL_URL=https://<service>.onrender.com/invoices/{INVOICE_ID}?checkout=cancelled`.
+4. For staff sign-in and payment link emails, set `DEMO_USER_PASSWORD` (12+
+   characters, not the example value), `APP_BASE_URL=https://<service>.onrender.com`,
+   and leave `SMTP_HOST` empty so emails go to an Ethereal test mailbox. If an existing
+   service was created before these keys existed, add them under
+   **Environment** in the Render dashboard.
 
 Free-plan limits: the service sleeps after 15 minutes without traffic and takes
 about a minute to wake, and its SQLite file is lost on every restart, redeploy
-or sleep. Open the site a few minutes before a demo. Receipts are reachable by
-anyone who knows an invoice ID; use Stripe test mode and fictional data only.
+or sleep. Invoices and sessions are lost with it; the demo staff accounts are
+recreated at every start. Open the site a few minutes before a demo. An
+invoice's page and receipt are reachable by anyone who has its link; use
+Stripe test mode and fictional data only.
 
 ## Feature ownership
 
@@ -84,6 +91,12 @@ Members 2 and 3 share one Express server, one package.json and one SQLite schema
   web and design studio that bills clients after a project is finished. The
   backend sets the seller from `SELLER_NAME` and numbers invoices `INV-0001`, `INV-0002`, ….
 - Use fictional client data and Stripe test mode only.
+- Only asterisk\* employees sign in. They create invoices with the client's
+  email and send a payment link; the client opens it and pays without an
+  account. Demo staff accounts and their password setting are described in the
+  [backend setup](backend/README.md#setup). Without SMTP settings, payment
+  link emails go to a throwaway Ethereal test mailbox, never to real people,
+  and staff get a **View test email** link to see what the client received.
 - Current calculation code accepts 0% or 5% demo tax; expand supported rates only
   through an agreed contract change. Round tax half up once on the subtotal.
 - The backend owns totals, payment status and receipt eligibility.
