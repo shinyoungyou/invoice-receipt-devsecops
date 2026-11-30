@@ -45,7 +45,7 @@ export function summary(overrides = {}) {
   return {
     id: 'inv_1',
     invoiceNumber: 'INV-0001',
-    sellerName: 'Demo Donair Shop',
+    sellerName: 'asterisk*',
     customerName: 'Demo Customer',
     currency: 'CAD',
     status: 'unpaid',

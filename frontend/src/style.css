@@ -1,1 +1,21 @@
 @import "tailwindcss";
+
+/*
+ * asterisk* studio palette. `brand` is the studio's warm orange; `paper` is
+ * the off-white page background. White text on brand-600 and brand-700 text on
+ * paper both meet WCAG AA contrast (4.5:1).
+ */
+@theme {
+  --color-brand-50: #fff4ef;
+  --color-brand-100: #ffe5d9;
+  --color-brand-200: #ffc8b0;
+  --color-brand-300: #ffa07c;
+  --color-brand-400: #ff7a4d;
+  --color-brand-500: #f25a2a;
+  --color-brand-600: #c8401a;
+  --color-brand-700: #a13316;
+  --color-brand-800: #7f2a15;
+  --color-brand-900: #652414;
+
+  --color-paper: #f6f3ee;
+}

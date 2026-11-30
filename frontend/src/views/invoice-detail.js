@@ -13,21 +13,21 @@ function itemsTable(invoice) {
   ]);
 
   return el('table', { class: 'items-table w-full border-collapse rounded-md bg-white text-left shadow-sm' }, [
-    el('thead', { class: 'bg-slate-100 text-sm text-slate-700' }, [
+    el('thead', { class: 'bg-stone-100 text-sm text-stone-700' }, [
       el('tr', {}, [
         el('th', { scope: 'col', class: 'px-3 py-2 font-medium', text: 'Description' }),
         el('th', { scope: 'col', class: 'px-3 py-2 text-right font-medium', text: 'Qty' }),
-        el('th', { scope: 'col', class: 'px-3 py-2 text-right font-medium', text: 'Unit price' }),
+        el('th', { scope: 'col', class: 'px-3 py-2 text-right font-medium', text: 'Rate' }),
         el('th', { scope: 'col', class: 'px-3 py-2 text-right font-medium', text: 'Amount' })
       ])
     ]),
-    el('tbody', {}, invoice.items.map(item => el('tr', { class: 'border-t border-slate-200' }, [
+    el('tbody', {}, invoice.items.map(item => el('tr', { class: 'border-t border-stone-200' }, [
       el('td', { class: 'px-3 py-2', text: item.description }),
       el('td', { class: 'px-3 py-2 text-right tabular-nums', text: item.quantity.toLocaleString('en-CA') }),
       money(item.unitPriceCents),
       money(item.lineTotalCents)
     ]))),
-    el('tfoot', { class: 'border-t-2 border-slate-300' }, [
+    el('tfoot', { class: 'border-t-2 border-stone-300' }, [
       totalRow('Subtotal', invoice.subtotalCents),
       totalRow(`Tax (${formatTaxRate(invoice.taxRateBps)})`, invoice.taxCents),
       totalRow('Total (CAD)', invoice.totalCents, true)
@@ -36,25 +36,25 @@ function itemsTable(invoice) {
 }
 
 function detailView(invoice) {
-  const dates = [`Created ${formatDateTime(invoice.createdAt)}`];
+  const dates = [`Issued ${formatDateTime(invoice.createdAt)}`];
   if (invoice.paidAt) dates.push(`Paid ${formatDateTime(invoice.paidAt)}`);
 
   return el('article', { class: 'invoice-detail space-y-6' }, [
-    link('/', '← All invoices', 'text-sm text-indigo-700 underline hover:text-indigo-900'),
+    link('/', '← All invoices', 'text-sm text-brand-700 underline hover:text-brand-900'),
     el('header', { class: 'space-y-2' }, [
       el('div', { class: 'flex flex-wrap items-center gap-3' }, [
         el('h1', { class: 'break-all text-2xl font-semibold', tabindex: -1, text: `Invoice ${invoice.invoiceNumber}` }),
         statusBadge(invoice.status)
       ]),
-      el('p', { class: 'text-sm text-slate-600', text: dates.join(' · ') })
+      el('p', { class: 'text-sm text-stone-600', text: dates.join(' · ') })
     ]),
     el('dl', { class: 'grid gap-4 sm:grid-cols-2' }, [
       el('div', {}, [
-        el('dt', { class: 'text-sm text-slate-600', text: 'Seller' }),
+        el('dt', { class: 'text-sm text-stone-600', text: 'From' }),
         el('dd', { class: 'font-medium', text: invoice.sellerName })
       ]),
       el('div', {}, [
-        el('dt', { class: 'text-sm text-slate-600', text: 'Customer' }),
+        el('dt', { class: 'text-sm text-stone-600', text: 'Billed to' }),
         el('dd', { class: 'font-medium', text: invoice.customerName })
       ])
     ]),
@@ -79,7 +79,7 @@ export async function renderInvoiceDetail(container, { id, signal, checkout = nu
     if (error.code === 'INVOICE_NOT_FOUND' || error.code === 'INVALID_INVOICE_ID') {
       container.replaceChildren(el('div', { class: 'not-found space-y-3' }, [
         el('h1', { class: 'text-2xl font-semibold', tabindex: -1, text: 'Invoice not found' }),
-        el('p', { class: 'text-slate-600', text: 'It may have been mistyped, or it does not exist.' }),
+        el('p', { class: 'text-stone-600', text: 'It may have been mistyped, or it does not exist.' }),
         link('/', 'Back to all invoices')
       ]));
     } else {

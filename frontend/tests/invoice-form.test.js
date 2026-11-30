@@ -26,9 +26,8 @@ function type(name, value) {
 }
 
 function fillValidInvoice() {
-  type('sellerName', '  Demo Donair Shop ');
   type('customerName', 'Demo Customer');
-  type('items[0].description', ' Chicken donair ');
+  type('items[0].description', ' Website design ');
   type('items[0].quantity', '2');
   type('items[0].unitPriceCents', '12.99');
 }
@@ -57,6 +56,11 @@ describe('initial state', () => {
     expect(itemRows()[0].querySelector('legend').textContent).toBe('Item 1');
     expect(itemRows()[0].querySelector('.remove-item').disabled).toBe(true);
     expect(input('taxRateBps').value).toBe('500');
+  });
+
+  test('does not ask for a seller name, because the studio issues every invoice', () => {
+    expect(input('sellerName')).toBeNull();
+    expect(form.textContent).toContain('Issued by asterisk*.');
   });
 
   test('every input has a label', () => {
@@ -98,7 +102,7 @@ describe('items', () => {
 });
 
 describe('valid submission', () => {
-  test('sends trimmed names, integer cents and the tax rate, then reports the created invoice', async () => {
+  test('sends the studio as seller, trimmed text, integer cents and the tax rate, then reports the created invoice', async () => {
     const created = { id: 'inv_1', invoiceNumber: 'INV-0001', totalCents: 2728, status: 'unpaid' };
     fetchMock.mockResolvedValue(jsonResponse(201, created));
     fillValidInvoice();
@@ -109,10 +113,10 @@ describe('valid submission', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('/api/invoices');
     expect(JSON.parse(init.body)).toEqual({
-      sellerName: 'Demo Donair Shop',
+      sellerName: 'asterisk*',
       customerName: 'Demo Customer',
       taxRateBps: 500,
-      items: [{ description: 'Chicken donair', quantity: 2, unitPriceCents: 1299 }]
+      items: [{ description: 'Website design', quantity: 2, unitPriceCents: 1299 }]
     });
   });
 
@@ -162,12 +166,12 @@ describe('client validation', () => {
     submit();
 
     expect(fetchMock).not.toHaveBeenCalled();
-    for (const name of ['sellerName', 'customerName', 'items[0].description', 'items[0].unitPriceCents']) {
+    for (const name of ['customerName', 'items[0].description', 'items[0].unitPriceCents']) {
       expect(input(name).getAttribute('aria-invalid')).toBe('true');
       expect(errorFor(name).hidden).toBe(false);
     }
-    expect(errorFor('sellerName').textContent).toBe('Required.');
-    expect(document.activeElement).toBe(input('sellerName'));
+    expect(errorFor('customerName').textContent).toBe('Required.');
+    expect(document.activeElement).toBe(input('customerName'));
   });
 
   test.each(['0', '1.5', '-1', '1000001', 'abc', ''])('rejects quantity %j', quantity => {
@@ -202,14 +206,14 @@ describe('client validation', () => {
 
   test('errors clear on the next valid submit', async () => {
     submit();
-    expect(input('sellerName').getAttribute('aria-invalid')).toBe('true');
+    expect(input('customerName').getAttribute('aria-invalid')).toBe('true');
 
     fetchMock.mockResolvedValue(jsonResponse(201, {}));
     fillValidInvoice();
     submit();
 
     expect(form.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
-    expect(errorFor('sellerName').hidden).toBe(true);
+    expect(errorFor('customerName').hidden).toBe(true);
     await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
   });
 });
@@ -269,6 +273,6 @@ describe('server errors', () => {
 
     await vi.waitFor(() => expect(formError().hidden).toBe(false));
     expect(formError().textContent).toMatch(/could not reach the server/i);
-    expect(input('sellerName').value).toBe('  Demo Donair Shop ');
+    expect(input('items[0].description').value).toBe(' Website design ');
   });
 });

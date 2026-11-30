@@ -7,15 +7,14 @@ import { errorBanner, formatDateTime, isAbort, link, loading, showUnexpectedErro
 export const PAGE_SIZE = 50;
 
 function invoiceRow(invoice) {
-  return el('tr', { class: 'border-t border-slate-200' }, [
+  return el('tr', { class: 'border-t border-stone-200' }, [
     el('td', { class: 'px-3 py-2' }, [
-      link(`/invoices/${encodeURIComponent(invoice.id)}`, invoice.invoiceNumber, 'break-all text-indigo-700 underline hover:text-indigo-900')
+      link(`/invoices/${encodeURIComponent(invoice.id)}`, invoice.invoiceNumber, 'break-all text-brand-700 underline hover:text-brand-900')
     ]),
-    el('td', { class: 'px-3 py-2', text: invoice.sellerName }),
     el('td', { class: 'px-3 py-2', text: invoice.customerName }),
     el('td', { class: 'px-3 py-2 text-right tabular-nums', text: formatMoney(invoice.totalCents) }),
     el('td', { class: 'px-3 py-2' }, [statusBadge(invoice.status)]),
-    el('td', { class: 'px-3 py-2 text-sm text-slate-600', text: formatDateTime(invoice.createdAt) })
+    el('td', { class: 'px-3 py-2 text-sm text-stone-600', text: formatDateTime(invoice.createdAt) })
   ]);
 }
 
@@ -29,17 +28,17 @@ export function renderInvoiceList(container, { query = '', signal } = {}) {
     type: 'search',
     name: 'q',
     value: query,
-    placeholder: 'Invoice number, seller or customer',
-    class: 'block w-full rounded-md border border-slate-300 bg-white px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500'
+    placeholder: 'Invoice number or client',
+    class: 'block w-full rounded-md border border-stone-300 bg-white px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500'
   });
   const searchForm = el('form', { role: 'search', class: 'search-form flex items-end gap-2' }, [
     el('div', { class: 'flex-1' }, [
-      el('label', { for: 'invoice-search', class: 'block text-sm font-medium text-slate-700', text: 'Search invoices' }),
+      el('label', { for: 'invoice-search', class: 'block text-sm font-medium text-stone-700', text: 'Search invoices' }),
       searchInput
     ]),
     el('button', {
       type: 'submit',
-      class: 'rounded-md border border-slate-300 bg-white px-4 py-2 hover:bg-slate-100',
+      class: 'rounded-md border border-stone-300 bg-white px-4 py-2 hover:bg-stone-100',
       text: 'Search'
     })
   ]);
@@ -49,7 +48,7 @@ export function renderInvoiceList(container, { query = '', signal } = {}) {
     el('div', { class: 'space-y-6' }, [
       el('div', { class: 'flex items-center justify-between gap-4' }, [
         el('h1', { class: 'text-2xl font-semibold', tabindex: -1, text: 'Invoices' }),
-        link('/invoices/new', 'New invoice', 'new-invoice rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700')
+        link('/invoices/new', 'New invoice', 'new-invoice rounded-md bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700')
       ]),
       searchForm,
       results
@@ -64,16 +63,16 @@ export function renderInvoiceList(container, { query = '', signal } = {}) {
 
   const rows = el('tbody');
   const table = el('table', { class: 'w-full border-collapse overflow-hidden rounded-md bg-white text-left shadow-sm' }, [
-    el('thead', { class: 'bg-slate-100 text-sm text-slate-700' }, [
-      el('tr', {}, ['Invoice', 'Seller', 'Customer', 'Total (CAD)', 'Status', 'Created'].map((heading, index) =>
-        el('th', { scope: 'col', class: `px-3 py-2 font-medium ${index === 3 ? 'text-right' : ''}`, text: heading })
+    el('thead', { class: 'bg-stone-100 text-sm text-stone-700' }, [
+      el('tr', {}, ['Invoice', 'Client', 'Total (CAD)', 'Status', 'Issued'].map((heading, index) =>
+        el('th', { scope: 'col', class: `px-3 py-2 font-medium ${index === 2 ? 'text-right' : ''}`, text: heading })
       ))
     ]),
     rows
   ]);
   const loadMore = el('button', {
     type: 'button',
-    class: 'load-more mt-4 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-100',
+    class: 'load-more mt-4 rounded-md border border-stone-300 bg-white px-4 py-2 text-sm hover:bg-stone-100',
     text: 'Load more'
   });
 
@@ -106,8 +105,8 @@ export function renderInvoiceList(container, { query = '', signal } = {}) {
 
     if (offset === 0 && page.length === 0) {
       results.replaceChildren(el('p', {
-        class: 'empty-state rounded-md border border-dashed border-slate-300 p-6 text-center text-slate-600',
-        text: query ? `No invoices match “${query}”.` : 'No invoices yet. Create your first one.'
+        class: 'empty-state rounded-md border border-dashed border-stone-300 p-6 text-center text-stone-600',
+        text: query ? `No invoices match “${query}”.` : 'No invoices yet. Invoice a finished project to get started.'
       }));
       return;
     }

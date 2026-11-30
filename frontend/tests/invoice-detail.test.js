@@ -46,7 +46,8 @@ test('shows a loading message, then the invoice with server totals', async () =>
   expect(result.id).toBe('inv_1');
   expect(text('h1')).toBe('Invoice INV-0001');
   expect(text('.status-badge')).toBe('Unpaid');
-  expect(text('dl')).toContain('Demo Donair Shop');
+  expect(text('dl')).toContain('From');
+  expect(text('dl')).toContain('asterisk*');
   expect(text('dl')).toContain('Demo Customer');
 
   const items = [...container.querySelectorAll('tbody tr')].map(row =>
@@ -80,7 +81,7 @@ test('a paid invoice shows the Paid badge and payment date', async () => {
   await renderInvoiceDetail(container, { id: 'inv_1' });
 
   expect(text('.status-badge')).toBe('Paid');
-  expect(text('header p')).toMatch(/^Created .+ · Paid .+$/);
+  expect(text('header p')).toMatch(/^Issued .+ · Paid .+$/);
 });
 
 test('an unpaid invoice shows no payment date', async () => {

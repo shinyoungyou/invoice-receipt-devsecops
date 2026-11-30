@@ -12,14 +12,14 @@ export function formatRateDate(rateDate) {
   return Number.isNaN(date.getTime()) ? rateDate : RATE_DATE_FORMAT.format(date);
 }
 
-function note(text, className = 'text-slate-600') {
+function note(text, className = 'text-stone-600') {
   return el('p', { class: `text-sm ${className}`, text });
 }
 
 function estimateView(estimate) {
   return el('div', { class: 'space-y-1' }, [
     el('p', {}, [
-      el('span', { class: 'text-sm text-slate-600', text: 'Estimated USD equivalent — charged in CAD: ' }),
+      el('span', { class: 'text-sm text-stone-600', text: 'Estimated USD equivalent — charged in CAD: ' }),
       el('strong', { class: 'estimate-amount tabular-nums', text: formatMoney(estimate.estimatedTotalCents, 'USD') })
     ]),
     note(`${estimate.source} rate ${estimate.cadPerUsd} CAD per USD, ${formatRateDate(estimate.rateDate)}. ` +
@@ -42,7 +42,7 @@ async function loadEstimate(section, { invoiceId, signal }) {
       note(`${unavailable} The invoice is still charged in CAD.`),
       el('button', {
         type: 'button',
-        class: 'retry-estimate text-sm text-indigo-700 underline hover:text-indigo-900',
+        class: 'retry-estimate text-sm text-brand-700 underline hover:text-brand-900',
         text: 'Try again',
         onclick: () => showUsdEstimate(section, { invoiceId, signal })
       })
