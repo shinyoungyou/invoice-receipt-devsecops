@@ -140,7 +140,30 @@ describe('client and staff views', () => {
 
     expect(container.querySelector('a[href="/"]').textContent).toBe('← All invoices');
     expect(text('.send-link')).toBe('Email payment link');
+    expect(container.querySelector('.pay')).toBeNull();
+    expect(text('.payment')).toBe('');
     expect(text('.link-status')).toBe('Not sent yet');
+  });
+
+  test('staff never get the Pay button, even back from a checkout URL', async () => {
+    stubFetch(() => jsonResponse(200, invoice()));
+
+    for (const checkout of [null, 'cancelled', 'success']) {
+      await renderInvoiceDetail(container, { id: 'inv_1', staff: true, checkout });
+      expect(container.querySelector('.pay')).toBeNull();
+      expect(text('.payment')).toBe('');
+    }
+  });
+
+  test('staff can still download the receipt of a paid invoice', async () => {
+    stubFetch(() => jsonResponse(200, invoice({
+      status: 'paid', paidAt: '2026-11-19T19:30:00.000Z', receiptUrl: '/api/invoices/inv_1/receipt'
+    })));
+
+    await renderInvoiceDetail(container, { id: 'inv_1', staff: true });
+
+    expect(container.querySelector('.download-receipt')).not.toBeNull();
+    expect(container.querySelector('.pay')).toBeNull();
   });
 
   test('staff do not get a payment link panel on a paid invoice', async () => {

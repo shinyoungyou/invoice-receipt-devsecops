@@ -106,6 +106,7 @@ function showInvoice(container, invoice, { signal, checkout, staff }) {
     invoice,
     checkout,
     signal,
+    staff,
     // Polling saw the webhook's result: redraw the whole invoice as paid.
     onPaid: paid => showInvoice(container, paid, { signal, checkout, staff })
   });

@@ -40,15 +40,16 @@ function delay(ms, signal) {
 /**
  * Renders the payment area of an invoice.
  *
- * - paid: shows when it was paid
- * - unpaid: shows a "Pay with Stripe" button
+ * - paid: shows when it was paid, with the receipt download
+ * - unpaid, client: shows a "Pay with Stripe" button
+ * - unpaid, staff: shows nothing; only the client pays, from the payment link
  * - back from Stripe with ?checkout=success: waits for the webhook by
  *   re-reading the invoice. The redirect alone never counts as payment.
  *
  * Calls `onPaid(invoice)` when polling sees the invoice become paid.
  * Returns nothing: every failure is shown in `section`.
  */
-export function showPayment(section, { invoice, checkout = null, signal, onPaid }) {
+export function showPayment(section, { invoice, checkout = null, signal, onPaid, staff = false }) {
   const run = task => {
     task().catch(err => showUnexpectedError(section, err));
   };
@@ -192,6 +193,8 @@ export function showPayment(section, { invoice, checkout = null, signal, onPaid 
 
   if (invoice.status === 'paid') {
     renderPaid();
+  } else if (staff) {
+    section.replaceChildren();
   } else if (checkout === 'success') {
     run(waitForConfirmation);
   } else if (checkout === 'cancelled') {
