@@ -38,9 +38,9 @@ test('shows a loading message, then one row per invoice', async () => {
   await done;
 
   expect(rows()).toHaveLength(2);
-  expect(cells(rows()[0]).slice(0, 5)).toEqual(['INV-0001', 'Demo Donair Shop', 'Demo Customer', '$27.28', 'Unpaid']);
-  expect(cells(rows()[1])[3]).toBe('$2,728.00');
-  expect(cells(rows()[1])[4]).toBe('Paid');
+  expect(cells(rows()[0]).slice(0, 4)).toEqual(['INV-0001', 'Demo Customer', '$27.28', 'Unpaid']);
+  expect(cells(rows()[1])[2]).toBe('$2,728.00');
+  expect(cells(rows()[1])[3]).toBe('Paid');
   expect(rows()[1].querySelector('a').getAttribute('href')).toBe('/invoices/inv%202');
   expect(rows()[1].querySelector('a').hasAttribute('data-link')).toBe(true);
 });
@@ -68,7 +68,7 @@ test('shows an empty state when there are no invoices', async () => {
 
   await renderInvoiceList(container);
 
-  expect(container.querySelector('.empty-state').textContent).toBe('No invoices yet. Create your first one.');
+  expect(container.querySelector('.empty-state').textContent).toBe('No invoices yet. Invoice a finished project to get started.');
   expect(container.querySelector('table')).toBeNull();
 });
 
@@ -87,7 +87,7 @@ test('renders invoice names as text, not HTML', async () => {
 
   await renderInvoiceList(container);
 
-  expect(cells(rows()[0])[2]).toBe('<b onclick=alert(1)>Bold</b>');
+  expect(cells(rows()[0])[1]).toBe('<b onclick=alert(1)>Bold</b>');
   expect(container.querySelector('tbody b')).toBeNull();
 });
 

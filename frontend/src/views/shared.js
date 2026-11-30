@@ -17,12 +17,12 @@ export function statusBadge(status) {
   });
 }
 
-export function link(href, text, className = 'text-indigo-700 underline hover:text-indigo-900') {
+export function link(href, text, className = 'text-brand-700 underline hover:text-brand-900') {
   return el('a', { href, 'data-link': true, class: className, text });
 }
 
 export function loading(message) {
-  return el('p', { role: 'status', class: 'loading text-slate-600', text: message });
+  return el('p', { role: 'status', class: 'loading text-stone-600', text: message });
 }
 
 // Error banner with an optional retry button.

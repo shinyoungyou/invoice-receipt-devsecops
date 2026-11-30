@@ -2,34 +2,22 @@
   {
     "id": "inv_demo_001",
     "invoiceNumber": "INV-0001",
-    "sellerName": "Earls-style Demo Restaurant",
-    "customerName": "Demo Customer",
+    "sellerName": "asterisk*",
+    "customerName": "Main Street Florist",
     "currency": "CAD",
     "status": "unpaid",
     "items": [
       {
-        "description": "Classic burger with fries",
-        "quantity": 2,
-        "unitPriceCents": 2400,
-        "lineTotalCents": 4800
-      },
-      {
-        "description": "Caesar salad",
+        "description": "Landing page design",
         "quantity": 1,
-        "unitPriceCents": 1600,
-        "lineTotalCents": 1600
-      },
-      {
-        "description": "Soft drink",
-        "quantity": 2,
-        "unitPriceCents": 450,
-        "lineTotalCents": 900
+        "unitPriceCents": 120000,
+        "lineTotalCents": 120000
       }
     ],
-    "subtotalCents": 7300,
+    "subtotalCents": 120000,
     "taxRateBps": 500,
-    "taxCents": 365,
-    "totalCents": 7665,
+    "taxCents": 6000,
+    "totalCents": 126000,
     "createdAt": "2026-11-09T18:00:00.000Z",
     "updatedAt": "2026-11-09T18:00:00.000Z",
     "paidAt": null,
@@ -38,70 +26,64 @@
   {
     "id": "inv_demo_002",
     "invoiceNumber": "INV-0002",
-    "sellerName": "Demo Donair Shop",
-    "customerName": "Demo Customer",
+    "sellerName": "asterisk*",
+    "customerName": "Kitsilano Coffee Co.",
     "currency": "CAD",
-    "status": "unpaid",
+    "status": "paid",
     "items": [
       {
-        "description": "Chicken donair wrap",
-        "quantity": 2,
-        "unitPriceCents": 1299,
-        "lineTotalCents": 2598
-      },
-      {
-        "description": "French fries",
+        "description": "Brand refresh and website design",
         "quantity": 1,
-        "unitPriceCents": 499,
-        "lineTotalCents": 499
+        "unitPriceCents": 480000,
+        "lineTotalCents": 480000
       },
       {
-        "description": "Bottled water",
-        "quantity": 2,
-        "unitPriceCents": 250,
-        "lineTotalCents": 500
+        "description": "Front-end development (hours)",
+        "quantity": 32,
+        "unitPriceCents": 12500,
+        "lineTotalCents": 400000
+      },
+      {
+        "description": "Hosting and domain setup",
+        "quantity": 1,
+        "unitPriceCents": 35000,
+        "lineTotalCents": 35000
       }
     ],
-    "subtotalCents": 3597,
+    "subtotalCents": 915000,
     "taxRateBps": 500,
-    "taxCents": 180,
-    "totalCents": 3777,
+    "taxCents": 45750,
+    "totalCents": 960750,
     "createdAt": "2026-11-09T19:00:00.000Z",
-    "updatedAt": "2026-11-09T19:00:00.000Z",
-    "paidAt": null,
-    "receiptUrl": null
+    "updatedAt": "2026-11-10T17:30:00.000Z",
+    "paidAt": "2026-11-10T17:30:00.000Z",
+    "receiptUrl": "/api/invoices/inv_demo_002/receipt"
   },
   {
     "id": "inv_demo_003",
     "invoiceNumber": "INV-0003",
-    "sellerName": "Walmart Demo",
-    "customerName": "Demo Customer",
+    "sellerName": "asterisk*",
+    "customerName": "Pinewood Outfitters (Seattle)",
     "currency": "CAD",
     "status": "unpaid",
     "items": [
       {
-        "description": "Notebook",
-        "quantity": 3,
-        "unitPriceCents": 249,
-        "lineTotalCents": 747
-      },
-      {
-        "description": "Ballpoint pens — pack of 10",
+        "description": "E-commerce site build",
         "quantity": 1,
-        "unitPriceCents": 397,
-        "lineTotalCents": 397
+        "unitPriceCents": 950000,
+        "lineTotalCents": 950000
       },
       {
-        "description": "Storage container",
-        "quantity": 2,
-        "unitPriceCents": 799,
-        "lineTotalCents": 1598
+        "description": "Product photo retouching (hours)",
+        "quantity": 6,
+        "unitPriceCents": 9000,
+        "lineTotalCents": 54000
       }
     ],
-    "subtotalCents": 2742,
-    "taxRateBps": 500,
-    "taxCents": 137,
-    "totalCents": 2879,
+    "subtotalCents": 1004000,
+    "taxRateBps": 0,
+    "taxCents": 0,
+    "totalCents": 1004000,
     "createdAt": "2026-11-09T20:00:00.000Z",
     "updatedAt": "2026-11-09T20:00:00.000Z",
     "paidAt": null,

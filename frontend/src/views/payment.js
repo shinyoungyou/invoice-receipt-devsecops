@@ -9,11 +9,11 @@ export const POLL_INTERVAL_MS = 2000;
 export const POLL_ATTEMPTS = 15;
 
 const BUTTON_CLASS =
-  'pay rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-60';
+  'pay rounded-md bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60';
 
 function message(text, tone = 'info') {
   const tones = {
-    info: 'border-slate-200 bg-white text-slate-700',
+    info: 'border-stone-200 bg-white text-stone-700',
     success: 'border-green-200 bg-green-50 text-green-800',
     warning: 'border-amber-200 bg-amber-50 text-amber-900',
     error: 'border-red-200 bg-red-50 text-red-800'
@@ -59,12 +59,12 @@ export function showPayment(section, { invoice, checkout = null, signal, onPaid 
 
     // The server sets receiptUrl only once the payment is confirmed.
     if (!invoice.receiptUrl) {
-      section.append(el('p', { class: 'text-sm text-slate-600', text: 'The receipt is not available yet.' }));
+      section.append(el('p', { class: 'text-sm text-stone-600', text: 'The receipt is not available yet.' }));
       return;
     }
     const button = el('button', {
       type: 'button',
-      class: 'download-receipt rounded-md border border-slate-300 bg-white px-4 py-2 font-medium hover:bg-slate-100 disabled:opacity-60',
+      class: 'download-receipt rounded-md border border-stone-300 bg-white px-4 py-2 font-medium hover:bg-stone-100 disabled:opacity-60',
       text: 'Download receipt (PDF)',
       onclick: () => run(() => saveReceipt(button))
     });
@@ -106,7 +106,7 @@ export function showPayment(section, { invoice, checkout = null, signal, onPaid 
       notice,
       button,
       el('p', {
-        class: 'text-xs text-slate-500',
+        class: 'text-xs text-stone-500',
         text: 'Stripe test mode: use card 4242 4242 4242 4242, any future expiry date and any CVC.'
       })
     ].filter(Boolean));
@@ -183,7 +183,7 @@ export function showPayment(section, { invoice, checkout = null, signal, onPaid 
       ),
       el('button', {
         type: 'button',
-        class: 'check-again rounded-md border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100',
+        class: 'check-again rounded-md border border-stone-300 bg-white px-3 py-2 text-sm hover:bg-stone-100',
         text: 'Check again',
         onclick: () => run(waitForConfirmation)
       })

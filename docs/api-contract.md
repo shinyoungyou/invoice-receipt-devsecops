@@ -11,16 +11,18 @@ cents. Member 2 owns invoice and conversion endpoints. Member 3 owns
 
 ```json
 {
-  "sellerName": "Demo Donair Shop",
-  "customerName": "Demo Customer",
+  "customerName": "Main Street Florist",
   "taxRateBps": 500,
   "items": [
-    { "description": "Chicken donair", "quantity": 2, "unitPriceCents": 1299 }
+    { "description": "Landing page design", "quantity": 1, "unitPriceCents": 120000 }
   ]
 }
 ```
 
-Both names must contain 1–200 characters after trimming. Supply 1–100 items
+The app invoices for one business, the studio that owns the Stripe account.
+The server sets `sellerName` from its `SELLER_NAME` setting (default
+`asterisk*`), so sending `sellerName` is a validation error. `customerName` (the
+client) must contain 1–200 characters after trimming. Supply 1–100 items
 with a trimmed description of 1–500 characters, an integer quantity from 1
 through 1,000,000 and a nonnegative safe integer price. `currency` is optional
 and defaults to `CAD`, the only accepted value. `taxRateBps` is required and
@@ -28,12 +30,13 @@ accepts 0 or 500. Extra fields at either level produce a validation error.
 
 The server adds line amounts, rounds tax half up once on the subtotal, and
 checks every monetary result fits a JavaScript safe integer. A zero-total
-invoice is valid. For the example above the subtotal is 2598 cents, tax is 130
-cents and the total is 2728 cents.
+invoice is valid. For the example above the subtotal is 120000 cents, tax is
+6000 cents and the total is 126000 cents.
 
 Success returns HTTP 201, a `Location` header pointing to the detail endpoint
 and the full unpaid invoice. See [complete response examples](sample-invoice.json).
-Treat IDs and invoice numbers as opaque strings. Timestamps are UTC ISO strings.
+The server assigns invoice numbers in sequence: `INV-0001`, `INV-0002`, and so
+on. Treat IDs and invoice numbers as opaque strings. Timestamps are UTC ISO strings.
 
 ## Read and search
 
@@ -41,7 +44,7 @@ Treat IDs and invoice numbers as opaque strings. Timestamps are UTC ISO strings.
 items. `status`, `updatedAt` and `paidAt` reflect the stored payment state.
 `receiptUrl` is null while unpaid and is `/api/invoices/:id/receipt` when paid.
 
-`GET /api/invoices?q=donair&limit=50&offset=0` returns HTTP 200 and an array
+`GET /api/invoices?q=florist&limit=50&offset=0` returns HTTP 200 and an array
 of invoice summaries with the same fields as detail except for `items`. The
 default limit is 50, the maximum is 100 and the default offset is 0. Results
 are newest first, breaking ties by descending ID. The optional trimmed `q`
@@ -58,9 +61,9 @@ illustrative rate of 1.2500 CAD per USD, the response for the example above is
 {
   "invoiceId": "inv_demo_001",
   "currency": "CAD",
-  "totalCents": 2728,
+  "totalCents": 126000,
   "estimatedCurrency": "USD",
-  "estimatedTotalCents": 2182,
+  "estimatedTotalCents": 100800,
   "cadPerUsd": "1.2500",
   "rateDate": "2026-11-09",
   "source": "Bank of Canada"
@@ -105,7 +108,7 @@ invoice already has an open session, the same session returns HTTP 200.
   "checkoutSessionId": "cs_test_a1B2c3",
   "checkoutUrl": "https://checkout.stripe.com/c/pay/cs_test_a1B2c3",
   "currency": "CAD",
-  "amountCents": 2728,
+  "amountCents": 126000,
   "expiresAt": "2026-11-19T18:00:00.000Z"
 }
 ```

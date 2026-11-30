@@ -29,7 +29,7 @@ afterEach(() => {
 
 describe('requests', () => {
   test('createInvoice posts JSON and returns the created invoice', async () => {
-    const invoice = { sellerName: 'Demo Donair Shop', taxRateBps: 500, items: [] };
+    const invoice = { customerName: 'Main Street Florist', taxRateBps: 500, items: [] };
     fetchMock.mockResolvedValue(jsonResponse(201, { id: 'inv_1', totalCents: 2728 }));
 
     const result = await createInvoice(invoice);

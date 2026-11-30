@@ -57,12 +57,12 @@ export function validateItems(items) {
 }
 
 export function validateInvoiceInput(value) {
-  checkFields(value, 'invoice', ['sellerName', 'customerName', 'currency', 'taxRateBps', 'items']);
+  // sellerName is server configuration (invoices/seller.js), so clients cannot send it.
+  checkFields(value, 'invoice', ['customerName', 'currency', 'taxRateBps', 'items']);
   if (value.currency !== undefined && value.currency !== 'CAD') {
     throw new InvoiceValidationError('currency', 'Invoices must use CAD.');
   }
   return {
-    sellerName: trimmedText(value.sellerName, 'sellerName', 200),
     customerName: trimmedText(value.customerName, 'customerName', 200),
     currency: 'CAD',
     taxRateBps: validateTaxRate(value.taxRateBps),

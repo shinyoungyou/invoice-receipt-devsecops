@@ -55,7 +55,10 @@ Members 2 and 3 share one Express server, one package.json and one SQLite schema
 - Store invoices, tax, Stripe checkout amounts and receipts in CAD integer cents.
 - Offer a Bank of Canada CAD-to-USD display estimate with its rate date. Label it
   “Estimated USD equivalent — charged in CAD.” The charge remains CAD.
-- Use fictional restaurant, donair and retail data and Stripe test mode only.
+- The app invoices for one fictional business: **asterisk\***, a small Vancouver
+  web and design studio that bills clients after a project is finished. The
+  backend sets the seller from `SELLER_NAME` and numbers invoices `INV-0001`, `INV-0002`, ….
+- Use fictional client data and Stripe test mode only.
 - Current calculation code accepts 0% or 5% demo tax; expand supported rates only
   through an agreed contract change. Round tax half up once on the subtotal.
 - The backend owns totals, payment status and receipt eligibility.

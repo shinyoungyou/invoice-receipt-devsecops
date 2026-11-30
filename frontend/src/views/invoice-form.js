@@ -1,6 +1,7 @@
 import { createInvoice } from '../api.js';
 import { el } from '../dom.js';
 import { parsePriceToCents } from '../money.js';
+import { STUDIO } from '../studio.js';
 import { link } from './shared.js';
 
 // Limits mirror backend/invoices/validation.js. The backend still validates
@@ -11,10 +12,10 @@ const QUANTITY_MAX = 1_000_000;
 const ITEMS_MAX = 100;
 
 const INPUT_CLASS =
-  'mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 ' +
-  'focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 ' +
+  'mt-1 block w-full rounded-md border border-stone-300 bg-white px-3 py-2 ' +
+  'focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500 ' +
   'aria-[invalid=true]:border-red-600';
-const LABEL_CLASS = 'block text-sm font-medium text-slate-700';
+const LABEL_CLASS = 'block text-sm font-medium text-stone-700';
 const ERROR_CLASS = 'mt-1 text-sm text-red-700';
 
 let fieldIds = 0;
@@ -36,10 +37,13 @@ function field({ label, name, input }) {
 
 function itemRow() {
   const row = el('fieldset', {
-    class: 'item-row grid gap-3 rounded-md border border-slate-200 p-4 sm:grid-cols-[1fr_7rem_8rem_auto] sm:items-start'
+    class: 'item-row grid gap-3 rounded-md border border-stone-200 p-4 sm:grid-cols-[1fr_7rem_8rem_auto] sm:items-start'
   });
-  const legend = el('legend', { class: 'px-1 text-sm font-medium text-slate-600' });
-  const description = el('input', { type: 'text', class: INPUT_CLASS, maxlength: DESCRIPTION_MAX, required: true });
+  const legend = el('legend', { class: 'px-1 text-sm font-medium text-stone-600' });
+  const description = el('input', {
+    type: 'text', class: INPUT_CLASS, maxlength: DESCRIPTION_MAX, required: true,
+    placeholder: 'e.g. Website design, Development, Hosting setup'
+  });
   const quantity = el('input', {
     type: 'number', class: INPUT_CLASS, min: 1, max: QUANTITY_MAX, step: 1, value: '1', required: true
   });
@@ -55,8 +59,8 @@ function itemRow() {
   row.append(
     legend,
     field({ label: 'Description', name: 'description', input: description }),
-    field({ label: 'Quantity', name: 'quantity', input: quantity }),
-    field({ label: 'Unit price (CAD)', name: 'unitPriceCents', input: price }),
+    field({ label: 'Qty / hours', name: 'quantity', input: quantity }),
+    field({ label: 'Rate (CAD)', name: 'unitPriceCents', input: price }),
     remove
   );
   return row;
@@ -73,40 +77,41 @@ export function renderInvoiceForm(container, { onCreated }) {
     hidden: true
   });
 
-  const sellerName = el('input', { type: 'text', class: INPUT_CLASS, maxlength: NAME_MAX, required: true, autocomplete: 'organization' });
-  const customerName = el('input', { type: 'text', class: INPUT_CLASS, maxlength: NAME_MAX, required: true });
+  const customerName = el('input', { type: 'text', class: INPUT_CLASS, maxlength: NAME_MAX, required: true, autocomplete: 'organization' });
   const taxRate = el('select', { class: INPUT_CLASS }, [
     el('option', { value: '500', text: '5% GST' }),
-    el('option', { value: '0', text: '0% (tax-exempt)' })
+    el('option', { value: '0', text: '0% (zero-rated, e.g. client outside Canada)' })
   ]);
 
   const items = el('div', { class: 'items space-y-3' });
   const addItem = el('button', {
     type: 'button',
-    class: 'add-item rounded-md border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100 disabled:opacity-50',
-    text: 'Add item'
+    class: 'add-item rounded-md border border-stone-300 px-3 py-2 text-sm hover:bg-stone-100 disabled:opacity-50',
+    text: 'Add line item'
   });
   const submit = el('button', {
     type: 'submit',
-    class: 'rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-60',
+    class: 'rounded-md bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60',
     text: 'Create invoice'
   });
 
   const form = el('form', { class: 'invoice-form space-y-6', novalidate: true, 'aria-labelledby': 'invoice-form-title' }, [
-    link('/', '← All invoices', 'text-sm text-indigo-700 underline hover:text-indigo-900'),
-    el('h1', { id: 'invoice-form-title', class: 'text-2xl font-semibold', tabindex: -1, text: 'New invoice' }),
+    link('/', '← All invoices', 'text-sm text-brand-700 underline hover:text-brand-900'),
+    el('div', { class: 'space-y-1' }, [
+      el('h1', { id: 'invoice-form-title', class: 'text-2xl font-semibold', tabindex: -1, text: 'New invoice' }),
+      el('p', { class: 'text-stone-600', text: `Bill a client for a finished project. Issued by ${STUDIO.name}.` })
+    ]),
     formError,
     el('div', { class: 'grid gap-4 sm:grid-cols-2' }, [
-      field({ label: 'Seller name', name: 'sellerName', input: sellerName }),
-      field({ label: 'Customer name', name: 'customerName', input: customerName })
+      field({ label: 'Client', name: 'customerName', input: customerName }),
+      field({ label: 'Tax', name: 'taxRateBps', input: taxRate })
     ]),
-    el('div', { class: 'sm:w-64' }, [field({ label: 'Tax rate', name: 'taxRateBps', input: taxRate })]),
     el('section', { class: 'space-y-3', 'aria-label': 'Line items' }, [
-      el('h2', { class: 'text-lg font-medium', text: 'Items' }),
+      el('h2', { class: 'text-lg font-medium', text: 'Work completed' }),
       items,
       addItem
     ]),
-    el('p', { class: 'text-sm text-slate-600', text: 'Totals and tax are calculated by the server and charged in CAD.' }),
+    el('p', { class: 'text-sm text-stone-600', text: 'Totals and GST are calculated by the server. Clients pay in CAD.' }),
     submit
   ]);
 
@@ -179,7 +184,6 @@ export function renderInvoiceForm(container, { onCreated }) {
     };
 
     const invoice = {
-      sellerName: text(sellerName, 'sellerName', NAME_MAX),
       customerName: text(customerName, 'customerName', NAME_MAX),
       taxRateBps: Number(taxRate.value),
       items: []
