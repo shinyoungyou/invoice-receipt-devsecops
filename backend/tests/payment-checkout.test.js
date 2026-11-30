@@ -44,7 +44,7 @@ test('checkout charges the stored CAD total and ignores amounts sent by the clie
     quantity: 1,
     price_data: {
       currency: 'cad', unit_amount: 3252,
-      product_data: { name: `Invoice ${invoice.invoiceNumber}`, description: 'Demo Donair: 3 item(s), tax included' }
+      product_data: { name: `Invoice ${invoice.invoiceNumber}`, description: 'asterisk*: 3 item(s), tax included' }
     }
   }]);
   assert.equal(params.success_url, `http://localhost:5173/invoices/${invoice.id}?checkout=success`);

@@ -1,6 +1,7 @@
 import express from 'express';
 import invoiceRoutes from './invoices/routes.js';
 import { InvoiceValidationError } from './invoices/validation.js';
+import { sellerNameFromEnv } from './invoices/seller.js';
 import { createUsdRateProvider } from './exchange-rates/usd.js';
 import { paymentRoutes, stripeWebhookRoutes } from './payments/routes.js';
 import { createStripeGateway } from './payments/stripe-gateway.js';
@@ -8,6 +9,7 @@ import { createStripeGateway } from './payments/stripe-gateway.js';
 const app = express();
 app.locals.latestUsdRate = createUsdRateProvider();
 app.locals.payments = createStripeGateway();
+app.locals.sellerName = sellerNameFromEnv();
 app.disable('x-powered-by');
 
 // The Stripe webhook parses its own raw body and must stay BEFORE express.json().

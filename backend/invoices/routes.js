@@ -5,7 +5,7 @@ import { estimateUsdCents } from '../exchange-rates/usd.js';
 const router = Router();
 
 router.post('/', (req, res) => {
-  const invoice = createInvoice(req.app.locals.db, req.body);
+  const invoice = createInvoice(req.app.locals.db, req.body, { sellerName: req.app.locals.sellerName });
   res.location(`/api/invoices/${invoice.id}`).status(201).json(invoice);
 });
 

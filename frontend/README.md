@@ -14,8 +14,9 @@ in Vancouver. The studio invoices clients once a project is finished, for
 design, development and hosting setup, and clients pay in CAD with Stripe.
 
 - Every invoice is issued by the studio, and payments go to the studio's Stripe
-  account, so the form has no seller field. The seller name is fixed in
-  `src/studio.js` and sent with each new invoice.
+  account, so the form has no seller field. The backend sets the seller from
+  its `SELLER_NAME` setting; `src/studio.js` holds the name the UI displays.
+- Invoice numbers run `INV-0001`, `INV-0002`, … and are assigned by the backend.
 - Tax is 5% GST, or 0% for zero-rated work such as a client outside Canada.
   The USD estimate helps US clients; the charge stays in CAD.
 - The palette (studio orange `brand-*` and `paper` background) is defined in

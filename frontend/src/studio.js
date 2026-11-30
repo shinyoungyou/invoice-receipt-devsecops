@@ -1,6 +1,6 @@
-// The one business this app invoices for. Every invoice is issued by the
-// studio, and payments go to the studio's Stripe account, so the seller name
-// is fixed here instead of being typed on each invoice.
+// The one business this app invoices for, used for display. The backend sets
+// the seller on each invoice from its SELLER_NAME setting (default asterisk*),
+// so the form never sends a seller name.
 export const STUDIO = Object.freeze({
   name: 'asterisk*',
   tagline: 'Web & design studio · Vancouver, BC'

@@ -102,7 +102,7 @@ describe('items', () => {
 });
 
 describe('valid submission', () => {
-  test('sends the studio as seller, trimmed text, integer cents and the tax rate, then reports the created invoice', async () => {
+  test('sends trimmed text, integer cents and the tax rate, then reports the created invoice', async () => {
     const created = { id: 'inv_1', invoiceNumber: 'INV-0001', totalCents: 2728, status: 'unpaid' };
     fetchMock.mockResolvedValue(jsonResponse(201, created));
     fillValidInvoice();
@@ -113,7 +113,6 @@ describe('valid submission', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('/api/invoices');
     expect(JSON.parse(init.body)).toEqual({
-      sellerName: 'asterisk*',
       customerName: 'Demo Customer',
       taxRateBps: 500,
       items: [{ description: 'Website design', quantity: 2, unitPriceCents: 1299 }]
@@ -142,7 +141,7 @@ describe('valid submission', () => {
 
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(Object.keys(body).sort()).toEqual(['customerName', 'items', 'sellerName', 'taxRateBps']);
+    expect(Object.keys(body).sort()).toEqual(['customerName', 'items', 'taxRateBps']);
   });
 
   test('disables the button while the request is in flight', async () => {

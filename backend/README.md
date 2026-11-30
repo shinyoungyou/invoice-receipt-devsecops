@@ -79,8 +79,8 @@ const response = await fetch(invoices, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
-    sellerName: 'Demo Donair Shop', customerName: 'Demo Customer', taxRateBps: 500,
-    items: [{ description: 'Chicken donair', quantity: 2, unitPriceCents: 1299 }]
+    customerName: 'Main Street Florist', taxRateBps: 500,
+    items: [{ description: 'Landing page design', quantity: 1, unitPriceCents: 120000 }]
   })
 })
 const invoice = await response.json()
@@ -89,7 +89,8 @@ const detail = await fetch(invoices + '/' + invoice.id)
 console.log(detail.status, (await detail.json()).id === invoice.id)
 ```
 
-Expect `201 unpaid 2728` and `200 true`. Enter `.exit` to leave the Node prompt.
+Expect `201 unpaid 126000` and `200 true`. The seller is `asterisk*` unless
+`SELLER_NAME` in `.env` says otherwise. Enter `.exit` to leave the Node prompt.
 For search and conversion requests, see the [API contract](../docs/api-contract.md).
 
 ## Available commands

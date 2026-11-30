@@ -184,7 +184,6 @@ export function renderInvoiceForm(container, { onCreated }) {
     };
 
     const invoice = {
-      sellerName: STUDIO.name,
       customerName: text(customerName, 'customerName', NAME_MAX),
       taxRateBps: Number(taxRate.value),
       items: []
