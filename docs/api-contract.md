@@ -173,7 +173,7 @@ invoice already has an open session, the same session returns HTTP 200.
 
 Send the browser to `checkoutUrl`. Afterwards Stripe redirects to the
 configured success or cancel URL, by default
-`http://localhost:5173/invoices/:id?checkout=success` or `?checkout=cancelled`.
+`http://localhost:5173/pay/:id?checkout=success` or `?checkout=cancelled`.
 On return, refetch `GET /api/invoices/:id`. If it is still `unpaid` after a
 success redirect, show a pending state and refetch after a short delay.
 

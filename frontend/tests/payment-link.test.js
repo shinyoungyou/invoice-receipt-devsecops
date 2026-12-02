@@ -156,7 +156,7 @@ describe('payment link panel', () => {
     section.querySelector('.copy-link').click();
 
     await vi.waitFor(() => expect(text('.copy-link')).toBe('Link copied'));
-    expect(writeText).toHaveBeenCalledWith(`${location.origin}/invoices/inv_1`);
+    expect(writeText).toHaveBeenCalledWith(`${location.origin}/pay/inv_1`);
   });
 
   test('if the clipboard is blocked, the link is shown to copy by hand', async () => {
@@ -165,12 +165,12 @@ describe('payment link panel', () => {
 
     section.querySelector('.copy-link').click();
 
-    await vi.waitFor(() => expect(text('.link-error')).toBe(`Copy this link: ${location.origin}/invoices/inv_1`));
+    await vi.waitFor(() => expect(text('.link-error')).toBe(`Copy this link: ${location.origin}/pay/inv_1`));
   });
 
   test('client links are on this site and encode the invoice ID', () => {
-    expect(clientLink('inv_1')).toBe(`${location.origin}/invoices/inv_1`);
-    expect(clientLink('a/b')).toBe(`${location.origin}/invoices/a%2Fb`);
+    expect(clientLink('inv_1')).toBe(`${location.origin}/pay/inv_1`);
+    expect(clientLink('a/b')).toBe(`${location.origin}/pay/a%2Fb`);
   });
 
   test('a paid invoice shows no panel', () => {

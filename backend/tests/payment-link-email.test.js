@@ -28,7 +28,7 @@ test('staff send the payment link: the client gets an email with the invoice lin
   const [message] = mailer.sent;
   assert.deepEqual(message.to, { name: 'Main Street Florist', address: 'ap@florist.test' });
   assert.equal(message.subject, `Invoice ${invoice.invoiceNumber} from asterisk*: $32.52 CAD`);
-  const link = `${app.locals.appBaseUrl}/invoices/${invoice.id}`;
+  const link = `${app.locals.appBaseUrl}/pay/${invoice.id}`;
   assert.ok(message.text.includes(link), 'text body has the link');
   assert.ok(message.html.includes(`href="${link}"`), 'html body has the link');
 
@@ -129,7 +129,7 @@ test('names in the email are escaped in HTML, so client input cannot inject mark
       invoiceNumber: 'INV-0007', sellerName: 'asterisk*', totalCents: 126000,
       customerName: '<img src=x onerror=alert(1)> & "Co"', customerEmail: 'a@client.test'
     },
-    link: 'https://studio.test/invoices/abc'
+    link: 'https://studio.test/pay/abc'
   });
   assert.ok(!message.html.includes('<img'));
   assert.ok(message.html.includes('&lt;img src=x onerror=alert(1)&gt; &amp; &quot;Co&quot;'));
@@ -144,8 +144,8 @@ test('APP_BASE_URL decides the link origin; bad values are refused at startup', 
   for (const bad of ['studio.onrender.com', 'javascript:alert(1)', 'ftp://x.test', 'https://user:pw@x.test']) {
     assert.throws(() => appBaseUrlFromEnv({ APP_BASE_URL: bad }), /APP_BASE_URL/, bad);
   }
-  assert.equal(paymentLinkUrl('https://studio.test', 'a1b2-c3'), 'https://studio.test/invoices/a1b2-c3');
-  assert.equal(paymentLinkUrl('https://studio.test', '../admin'), 'https://studio.test/invoices/..%2Fadmin');
+  assert.equal(paymentLinkUrl('https://studio.test', 'a1b2-c3'), 'https://studio.test/pay/a1b2-c3');
+  assert.equal(paymentLinkUrl('https://studio.test', '../admin'), 'https://studio.test/pay/..%2Fadmin');
 });
 
 // ---------- mailer configuration ----------

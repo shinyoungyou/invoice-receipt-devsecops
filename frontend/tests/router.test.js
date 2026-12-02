@@ -11,6 +11,12 @@ describe('matchRoute', () => {
     ['/invoices/a%20b', { name: 'detail', id: 'a b' }],
     ['/invoices/%E0%A4%A', { name: 'notFound' }],
     ['/invoices/inv_1/receipt', { name: 'notFound' }],
+    ['/pay/inv_1', { name: 'pay', id: 'inv_1' }],
+    ['/pay/inv_1/', { name: 'pay', id: 'inv_1' }],
+    ['/pay/a%2Fb', { name: 'pay', id: 'a/b' }],
+    ['/pay/%E0%A4%A', { name: 'notFound' }],
+    ['/pay', { name: 'notFound' }],
+    ['/pay/inv_1/receipt', { name: 'notFound' }],
     ['/admin', { name: 'notFound' }]
   ])('%s → %j', (path, route) => {
     expect(matchRoute(path)).toEqual(route);

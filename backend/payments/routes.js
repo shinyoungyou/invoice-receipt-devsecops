@@ -10,8 +10,8 @@ export const MIN_CHECKOUT_CENTS = 50;
 export const MAX_CHECKOUT_CENTS = 99_999_999;
 
 const defaultReturnUrls = {
-  success: 'http://localhost:5173/invoices/{INVOICE_ID}?checkout=success',
-  cancel: 'http://localhost:5173/invoices/{INVOICE_ID}?checkout=cancelled'
+  success: 'http://localhost:5173/pay/{INVOICE_ID}?checkout=success',
+  cancel: 'http://localhost:5173/pay/{INVOICE_ID}?checkout=cancelled'
 };
 
 function sendError(res, status, code, message) {

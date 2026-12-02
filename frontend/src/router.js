@@ -1,15 +1,17 @@
-// Minimal History API router. Real URLs matter here: Stripe sends the browser
-// back to /invoices/:id?checkout=success, so that path must load the invoice.
+// Minimal History API router. Real URLs matter here: the emailed payment link
+// opens /pay/:id, and Stripe sends the browser back to /pay/:id?checkout=success.
 
 export function matchRoute(pathname) {
   if (pathname === '/' || pathname === '/invoices') return { name: 'list' };
   if (pathname === '/invoices/new') return { name: 'new' };
   if (pathname === '/login') return { name: 'login' };
 
-  const match = /^\/invoices\/([^/]+)\/?$/.exec(pathname);
+  // /invoices/:id is the staff view of an invoice; /pay/:id is the client's
+  // payment page for the same invoice (the link in the email).
+  const match = /^\/(invoices|pay)\/([^/]+)\/?$/.exec(pathname);
   if (match) {
     try {
-      return { name: 'detail', id: decodeURIComponent(match[1]) };
+      return { name: match[1] === 'pay' ? 'pay' : 'detail', id: decodeURIComponent(match[2]) };
     } catch {
       return { name: 'notFound' };
     }

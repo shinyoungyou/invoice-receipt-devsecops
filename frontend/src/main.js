@@ -13,7 +13,7 @@ const app = document.querySelector('#app');
 const sessionArea = document.querySelector('#session');
 const APP_NAME = `${STUDIO.name} invoices`;
 
-// Staff screens. Everything else (one invoice, by its link) is open to clients.
+// Staff screens. One invoice (by its link) and the client payment page are open to anyone.
 const STAFF_ROUTES = new Set(['list', 'new']);
 
 // The signed-in staff member; undefined until the first check with the server.
@@ -115,10 +115,14 @@ async function renderRoute(route, signal) {
         onCreated: invoice => navigate(`/invoices/${encodeURIComponent(invoice.id)}`)
       });
       break;
-    case 'detail': {
+    case 'detail':
+    case 'pay': {
       document.title = `Invoice · ${APP_NAME}`;
       const checkout = new URLSearchParams(location.search).get('checkout');
-      const invoice = await renderInvoiceDetail(app, { id: route.id, signal, checkout, staff: Boolean(user) });
+      // The payment page always shows the client's view, with the Pay button,
+      // even in a browser where a staff member is signed in.
+      const staff = route.name === 'detail' && Boolean(user);
+      const invoice = await renderInvoiceDetail(app, { id: route.id, signal, checkout, staff });
       if (invoice && !signal.aborted) document.title = `${invoice.invoiceNumber} · ${APP_NAME}`;
       break;
     }

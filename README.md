@@ -39,8 +39,8 @@ Blueprint. Render deploys every commit on main as soon as it lands; pull request
    Copy its signing secret (`whsec_…`) to `STRIPE_WEBHOOK_SECRET`, and a test
    secret key (`sk_test_…`) to `STRIPE_SECRET_KEY`.
 3. Set the return URLs to the deployed site:
-   `CHECKOUT_SUCCESS_URL=https://<service>.onrender.com/invoices/{INVOICE_ID}?checkout=success`
-   and `CHECKOUT_CANCEL_URL=https://<service>.onrender.com/invoices/{INVOICE_ID}?checkout=cancelled`.
+   `CHECKOUT_SUCCESS_URL=https://<service>.onrender.com/pay/{INVOICE_ID}?checkout=success`
+   and `CHECKOUT_CANCEL_URL=https://<service>.onrender.com/pay/{INVOICE_ID}?checkout=cancelled`.
 4. For staff sign-in and payment link emails, set `DEMO_USER_PASSWORD` (12+
    characters, not the example value) and `APP_BASE_URL=https://<service>.onrender.com`.
    Render's free plan blocks outbound email on ports 25, 465 and 587, so

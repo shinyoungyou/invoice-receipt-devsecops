@@ -10,9 +10,9 @@ export const isTestEmailUrl = url => typeof url === 'string' && url.startsWith(E
 const BUTTON_CLASS =
   'rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-medium hover:bg-stone-100 disabled:opacity-60';
 
-/** The client's payment page: the same invoice page, opened without signing in. */
+/** The client's payment page (no sign-in needed): the same link the email sends. */
 export function clientLink(invoiceId) {
-  return new URL(`/invoices/${encodeURIComponent(invoiceId)}`, globalThis.location.origin).href;
+  return new URL(`/pay/${encodeURIComponent(invoiceId)}`, globalThis.location.origin).href;
 }
 
 /**
