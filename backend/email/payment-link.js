@@ -19,8 +19,9 @@ export function appBaseUrlFromEnv(env = process.env) {
   return url.origin;
 }
 
+/** The client's payment page. It always shows the Pay button, never the staff view. */
 export function paymentLinkUrl(appBaseUrl, invoiceId) {
-  return new URL(`/invoices/${encodeURIComponent(invoiceId)}`, appBaseUrl).href;
+  return new URL(`/pay/${encodeURIComponent(invoiceId)}`, appBaseUrl).href;
 }
 
 const escapeHtml = text => String(text).replace(/[&<>"']/g, char => ({

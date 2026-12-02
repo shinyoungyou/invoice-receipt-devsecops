@@ -165,13 +165,41 @@ test('a signed-out visitor opening a staff page is sent to the sign-in page', as
 });
 
 test('a client opening their payment link sees the invoice without signing in or staff links', async () => {
-  await start('/invoices/inv_1', () => jsonResponse(200, invoice()), { user: null });
+  await start('/pay/inv_1', () => jsonResponse(200, invoice()), { user: null });
 
   await vi.waitFor(() => expect(heading()).toBe('Invoice INV-0001'));
-  expect(location.pathname).toBe('/invoices/inv_1');
+  expect(location.pathname).toBe('/pay/inv_1');
+  expect(appCalls(fetchMock)[0][0]).toBe('/api/invoices/inv_1');
   expect(app().querySelector('a[href="/"]')).toBeNull();
   expect(app().querySelector('.send-link')).toBeNull();
   expect(app().querySelector('.pay')).not.toBeNull();
+});
+
+test('the payment link shows the Pay button even where a staff member is signed in', async () => {
+  // Staff often test the emailed link in their own browser: it must still be the client's page.
+  await start('/pay/inv_1', () => jsonResponse(200, invoice()));
+
+  await vi.waitFor(() => expect(app().querySelector('.pay')).not.toBeNull());
+  expect(heading()).toBe('Invoice INV-0001');
+  expect(document.title).toBe('INV-0001 · asterisk* invoices');
+  expect(app().querySelector('.payment-link')).toBeNull();
+  expect(app().querySelector('a[href="/"]')).toBeNull();
+});
+
+test('the staff invoice page keeps the staff view without a Pay button', async () => {
+  await start('/invoices/inv_1', () => jsonResponse(200, invoice()));
+
+  await vi.waitFor(() => expect(app().querySelector('.send-link')).not.toBeNull());
+  expect(app().querySelector('.pay')).toBeNull();
+});
+
+test('a client coming back from Stripe to the payment page sees the paid invoice', async () => {
+  await start('/pay/inv_1?checkout=success', () => jsonResponse(200, invoice({
+    status: 'paid', paidAt: '2026-05-01T10:00:00.000Z', receiptUrl: '/api/invoices/inv_1/receipt'
+  })), { user: null });
+
+  await vi.waitFor(() => expect(app().querySelector('.download-receipt')).not.toBeNull());
+  expect(app().querySelector('.pay')).toBeNull();
 });
 
 test('signing in opens the invoice list and shows who is signed in', async () => {

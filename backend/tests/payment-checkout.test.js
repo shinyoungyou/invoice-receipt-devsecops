@@ -47,8 +47,8 @@ test('checkout charges the stored CAD total and ignores amounts sent by the clie
       product_data: { name: `Invoice ${invoice.invoiceNumber}`, description: 'asterisk*: 3 item(s), tax included' }
     }
   }]);
-  assert.equal(params.success_url, `http://localhost:5173/invoices/${invoice.id}?checkout=success`);
-  assert.equal(params.cancel_url, `http://localhost:5173/invoices/${invoice.id}?checkout=cancelled`);
+  assert.equal(params.success_url, `http://localhost:5173/pay/${invoice.id}?checkout=success`);
+  assert.equal(params.cancel_url, `http://localhost:5173/pay/${invoice.id}?checkout=cancelled`);
   assert.deepEqual(options, { idempotencyKey: `checkout:${invoice.id}:initial` });
 
   const stored = db.prepare('SELECT status, stripe_checkout_session_id AS sessionId FROM invoices WHERE id = ?').get(invoice.id);

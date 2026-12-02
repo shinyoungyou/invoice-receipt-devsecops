@@ -28,7 +28,7 @@ export function frontendRoutes(distDir = process.env.FRONTEND_DIST || defaultFro
     }
   }));
 
-  // History API routes such as /invoices/:id (including Stripe's return URL)
+  // History API routes such as /invoices/:id and /pay/:id (Stripe's return URL)
   // load the app shell. Missing files and API paths still get the JSON 404.
   router.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
