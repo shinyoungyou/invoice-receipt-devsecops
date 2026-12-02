@@ -73,6 +73,6 @@ jobs:
           # Pinned to SonarQube Cloud so an old SONAR_HOST_URL repo variable
           # (the self-hosted / EC2 server) can't redirect the scan.
           SONAR_HOST_URL: https://sonarcloud.io
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_CLOUD_TOKEN }}
         with:
           args: -Dsonar.qualitygate.wait=true
