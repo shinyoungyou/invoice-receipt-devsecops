@@ -68,7 +68,7 @@ jobs:
       - name: Generate frontend coverage
         working-directory: frontend
         run: npm run test:coverage
-      - uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           # Pinned to SonarQube Cloud so an old SONAR_HOST_URL repo variable
           # (the self-hosted / EC2 server) can't redirect the scan.
